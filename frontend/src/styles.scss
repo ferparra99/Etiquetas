@@ -1,7 +1,11 @@
 /* Cable Trace — estilos globales. Tokens = variables de color del archivo de Figma. */
 :root {
-  /* Escala: 709 px (ancho del lienzo del mock) -> ancho real, con tope de 480 px (JSON de diseño). */
-  --u: calc(min(100vw, 480px) / 709);
+  /* Escala: lienzo del mock 709×1536. Se toma el menor factor de ancho y alto (con tope de
+     480 px de ancho) para que la pantalla completa quepa sin scroll en cualquier dispositivo. */
+  --u: min(
+    calc(min(100vw, 480px) / 709),
+    calc((100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) / 1536)
+  );
 
   /* Fondos */
   --bg-primary: #000000;
@@ -83,7 +87,7 @@ body {
 
 app-root {
   display: block;
-  max-width: 480px;
+  max-width: calc(709 * var(--u));
   min-height: 100dvh;
   margin: 0 auto;
 }

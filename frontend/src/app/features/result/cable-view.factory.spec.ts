@@ -47,9 +47,29 @@ describe('CableViewFactory', () => {
   });
 
   it('elige la ilustración según el tipo de ubicación (Strategy)', () => {
-    expect(factory.create(cable()).origin.icon.name).toBe('patch-panel');
-    expect(factory.create(cable({ originLocation: 'Estudio A' })).origin.icon.name).toBe('desk');
-    expect(factory.create(cable({ originLocation: 'Sala 3' })).origin.icon.name).toBe('ethernet-port');
+    const iconFor = (originLocation: string) => factory.create(cable({ originLocation })).origin.icon.name;
+    expect(iconFor('Rack #8')).toBe('patch-panel');
+    expect(iconFor('Estudio A')).toBe('desk');
+    expect(iconFor('Sala 3')).toBe('ethernet-port');
+    expect(iconFor('Router principal')).toBe('router');
+    expect(iconFor('Switch de red 2')).toBe('network-switch');
+    expect(iconFor('Encoder SDI')).toBe('encoder');
+    expect(iconFor('PC edición')).toBe('pc');
+    expect(iconFor('Frame 1')).toBe('frame');
+    expect(iconFor('Servidor de video')).toBe('server');
+    expect(iconFor('NAS principal')).toBe('nas');
+    expect(iconFor('Consola de audio')).toBe('console');
+    expect(iconFor('Mezclador FOH')).toBe('mixer');
+    expect(iconFor('Interfaz de audio')).toBe('audio-interface');
+    expect(iconFor('Preamplificador 3')).toBe('preamp');
+    expect(iconFor('Micrófono 1')).toBe('mic');
+    expect(iconFor('Monitor de video')).toBe('monitor');
+    expect(iconFor('Switcher de video')).toBe('switcher');
+    expect(iconFor('Cámara 2')).toBe('camera');
+    expect(iconFor('Capturadora HDMI')).toBe('capture-card');
+    expect(iconFor('Convertidor SDI/HDMI')).toBe('sdi-converter');
+    expect(iconFor('BlackBox')).toBe('blackbox');
+    expect(iconFor('Stage Box 1')).toBe('stage-box');
   });
 
   it('con puertos mayores a 12 amplía la rejilla en filas de 12', () => {

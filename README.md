@@ -26,6 +26,31 @@ La pantalla principal (P01) usa la **cámara trasera en vivo** (`getUserMedia`),
 
 Probar solo el OCR: `curl -F "file=@marquilla.jpg" http://localhost:8000/ocr`
 
+## Códigos de demostración (iconos por tipo de equipo)
+La migración `V3__seed_equipment_icons.sql` carga 19 marquillas demo en el proyecto 1. Cada `origin_location` activa un icono distinto en P02; el destino siempre es `Rack #1` (icono `patch-panel`) con `Puerto 1`–`Puerto 19`. Búscalos en P03 (Búsqueda manual).
+
+| Código | Icono | Equipo |
+|---|---|---|
+| `DEMO ROUTER` | router | Router principal |
+| `DEMO SWITCH` | network-switch | Switch de red |
+| `DEMO ENCODER` | encoder | Encoder SDI |
+| `DEMO PC` | pc | PC de edición |
+| `DEMO FRAME` | frame | Frame de video |
+| `DEMO SERVER` | server | Servidor de video |
+| `DEMO NAS` | nas | NAS principal |
+| `DEMO CONSOLA` | console | Consola de audio |
+| `DEMO MEZCLADOR` | mixer | Mezclador FOH |
+| `DEMO INTERFAZ` | audio-interface | Interfaz de audio |
+| `DEMO PREAMP` | preamp | Preamplificador |
+| `DEMO MICROFONO` | mic | Micrófono 1 |
+| `DEMO MONITOR` | monitor | Monitor de video |
+| `DEMO SWITCHER` | switcher | Switcher de video |
+| `DEMO CAMARA` | camera | Cámara 1 |
+| `DEMO CAPTURADORA` | capture-card | Capturadora HDMI |
+| `DEMO SDI` | sdi-converter | Convertidor SDI |
+| `DEMO BLACKBOX` | blackbox | BlackBox |
+| `DEMO STAGEBOX` | stage-box | Stage Box 1 |
+
 ## Ajustar el OCR
 Variables `OCR_*` en `.env` (ver `.env.example`) y `docker compose up -d ocr`. El tiempo de cada lectura se muestra en la app (`OCR: N ms`).
 

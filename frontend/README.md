@@ -12,7 +12,7 @@ Implementación del diseño de Figma **«Cable Trace – UI Etiquetas»**. Las m
 | **P05** Cámara sin permiso | `/permiso-camara` | Pasos para activar la cámara; reintentar o escribir el código |
 
 ## Fidelidad con el mock (escala de diseño)
-El lienzo de Figma mide 709 px de ancho. En `src/styles.scss`: `--u = min(100vw, 480px) / 709`.
+El lienzo de Figma mide 709 × 1536 px. En `src/styles.scss`: `--u` es el menor factor entre el ancho (con tope de 480 px) y el alto del viewport, de modo que la pantalla completa siempre cabe sin scroll.
 En SCSS se escribe con las medidas del mock: `padding: px(34)`, `font-size: fs(42)`, `border: bw(2)`
 (`src/styles/_functions.scss`). Así **34 px del mock = 34 × --u** en cualquier teléfono, sin redondeos a mano.
 Tokens de color = variables de Figma (`:root` en `styles.scss`). Iconos = SVG exportados de Figma (`public/icons`). Fuente: Inter (local).
