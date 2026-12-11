@@ -25,7 +25,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 class SearchCableServiceTest {
 
-    private static final String CODE = "V07206 VJF B06";
+    private static final String CODE = "ZX0234 QWE R56";
 
     @Mock
     private CableRepository repository;
@@ -42,7 +42,7 @@ class SearchCableServiceTest {
     void returnsExactMatchAfterNormalizing() {
         when(repository.findByCode(DEFAULT_PROJECT_ID, CODE)).thenReturn(Optional.of(cable(CODE)));
 
-        CableSearchResponse response = service.search("  v07206  vjf b06 ");
+        CableSearchResponse response = service.search("  zx0234  qwe r56 ");
 
         assertThat(response.exact()).isNotNull();
         assertThat(response.exact().code()).isEqualTo(CODE);
@@ -51,10 +51,10 @@ class SearchCableServiceTest {
 
     @Test
     void suggestsClosestCodeWhenOcrConfusesCharacters() {
-        when(repository.findByCode(DEFAULT_PROJECT_ID, "VO7206 VJF B06")).thenReturn(Optional.empty());
+        when(repository.findByCode(DEFAULT_PROJECT_ID, "ZXO234 QWE R56")).thenReturn(Optional.empty());
         when(repository.findAll(DEFAULT_PROJECT_ID)).thenReturn(List.of(cable(CODE), cable("ZZZZZZ")));
 
-        CableSearchResponse response = service.search("VO7206 VJF B06");
+        CableSearchResponse response = service.search("ZXO234 QWE R56");
 
         assertThat(response.exact()).isNull();
         assertThat(response.candidates()).hasSize(1);

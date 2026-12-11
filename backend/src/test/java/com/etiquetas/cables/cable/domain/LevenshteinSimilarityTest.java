@@ -12,17 +12,17 @@ class LevenshteinSimilarityTest {
 
     @Test
     void identicalTextsScoreOne() {
-        assertThat(similarity.score("V07206 VJF B06", "V07206 VJF B06")).isEqualTo(1.0);
+        assertThat(similarity.score("ZX0234 QWE R56", "ZX0234 QWE R56")).isEqualTo(1.0);
     }
 
     @Test
     void oneConfusedCharacterLowersScoreSlightly() {
         // 1 sustitución (O por 0) sobre 14 caracteres
-        assertThat(similarity.score("VO7206 VJF B06", "V07206 VJF B06")).isCloseTo(1.0 - 1.0 / 14, within(0.0001));
+        assertThat(similarity.score("ZXO234 QWE R56", "ZX0234 QWE R56")).isCloseTo(1.0 - 1.0 / 14, within(0.0001));
     }
 
     @Test
     void unrelatedTextsScoreLow() {
-        assertThat(similarity.score("ZZZZZZ", "V07206 VJF B06")).isLessThan(0.3);
+        assertThat(similarity.score("ZZZZZZ", "ZX0234 QWE R56")).isLessThan(0.3);
     }
 }

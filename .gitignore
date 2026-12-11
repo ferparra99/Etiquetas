@@ -10,3 +10,9 @@ __pycache__/
 .vscode/
 *.log
 SESION.md
+
+# Datos confidenciales (inventario y marquillas): nunca al repositorio
+private/
+*.xlsx
+*.xls
+inventario*.csv

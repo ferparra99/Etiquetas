@@ -29,12 +29,12 @@ class ScanLabelServiceTest {
     @Test
     void joinsRecognizedLinesIntoOneText() {
         byte[] image = {1, 2, 3};
-        var result = new OcrResult(List.of(new OcrLine("V07206", 0.99), new OcrLine("VJF B06", 0.93)), 420);
+        var result = new OcrResult(List.of(new OcrLine("ZX0234", 0.99), new OcrLine("QWE R56", 0.93)), 420);
         when(ocrEngine.recognize(image, "foto.jpg")).thenReturn(result);
 
         ScanResponse response = service.scan(image, "foto.jpg");
 
-        assertThat(response.text()).isEqualTo("V07206 VJF B06");
+        assertThat(response.text()).isEqualTo("ZX0234 QWE R56");
         assertThat(response.lines()).hasSize(2);
         assertThat(response.elapsedMs()).isEqualTo(420);
     }

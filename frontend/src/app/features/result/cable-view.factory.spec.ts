@@ -3,7 +3,7 @@ import { Cable } from '../../domain/cable.model';
 import { CableViewFactory } from './cable-view.factory';
 
 const cable = (overrides: Partial<Cable> = {}): Cable => ({
-  code: 'BB.RK-RK.0801.12.07',
+  code: 'ZX0234 QWE R56',
   cableType: 'BlackBox',
   originLocation: 'Rack #8',
   originDetail: 'Posición 12',
@@ -21,7 +21,7 @@ describe('CableViewFactory', () => {
 
   it('arma origen, destino, recorrido y ubicación del puerto con los datos de la BD', () => {
     const view = factory.create(cable());
-    expect(view.code).toBe('BB.RK-RK.0801.12.07');
+    expect(view.code).toBe('ZX0234 QWE R56');
     expect(view.description).toBe('BlackBox');
     expect(view.origin.name).toBe('Rack #8');
     expect(view.destination.detail).toBe('Puerto 7');

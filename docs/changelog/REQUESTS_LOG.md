@@ -2,6 +2,24 @@
 
 Se actualiza **siempre** que haya una solicitud o un cambio de código. Un cambio no se da por cerrado sin su entrada aquí y sus pruebas en verde.
 
+## [2026-12-11] REQ-009 — Roadmap con paso a paso de ajustes
+- Solicitud: ajustar el roadmap con un paso a paso de los ajustes necesarios para llevar el aplicativo a un buen estado.
+- Cambios: `docs/ROADMAP_ALINEACION_Etiquetas.md` (nueva sección 4 con 48 pasos en fases R0–R7, trazabilidad con el compact, ruta crítica; secciones siguientes renumeradas).
+- Tipo: docs
+- Estado: hecho
+
+## [2026-12-11] REQ-008 — Compact del proyecto, alineación a futuro y saneamiento de datos de marquillas
+- Solicitud: retomar toda la información del proyecto (GitHub + decisiones), compactarla resaltando pasos no ejecutados, pendientes por arreglar/mejorar y decisiones; entregar el código general y dejar en `docs/` el compact y la alineación a futuro. No incluir la lista ni la información de las marquillas (se cargará después de forma confidencial).
+- Cambios: `docs/COMPACT_Etiquetas.md`, `docs/ROADMAP_ALINEACION_Etiquetas.md`, `docs/README.md`, `docs/adr/ADR-002` y `ADR-003` (nuevos), `docs/architecture/` (carpeta), `README.md` (enlaces a docs); `.gitignore` (bloquea `private/`, `*.xlsx`, `*.xls`, `inventario*.csv`); `V2__seed_sample_data.sql` reducida a crear el proyecto demo; pruebas de back y front y un comentario de `design-units.ts` con códigos ficticios; fuera del paquete: los `.xlsx` de ejemplo y los `docs/planning/` antiguos (obsoletos).
+- Tipo: docs
+- Estado: hecho (frontend compilado con `ng build`; backend NO compilado ni probado en esta sesión por falta de acceso a Maven). Nota: si `V2` ya estaba aplicada en una base local, Flyway reportará *checksum mismatch* → `docker compose down -v`.
+
+## [2026-11-29] REQ-007 — Iconos por tipo de equipo y semilla de demostración (registro retroactivo)
+- Solicitud: ilustrar cada tipo de equipo en P02 y poder verlo con datos de demostración.
+- Cambios: 19 SVG en `frontend/public/icons/`, `features/result/equipment-icon.ts`, `shared/ui/app-icon.component.ts`, `styles.scss`, `cable-view.factory.spec.ts`, `V3__seed_equipment_icons.sql` (19 marquillas demo `DEMO …`), `README.md`. Commit `137ce1d`.
+- Tipo: feature
+- Estado: hecho (esta entrada se agregó después: el commit no la traía)
+
 ## [2026-11-25] REQ-006 — Quitar el despliegue en Render
 - Solicitud: descartar Render (el plan gratuito no encaja con el proyecto) y limpiar el repositorio de todo lo relacionado.
 - Cambios: eliminados `render.yaml` y `backend/docker-entrypoint.sh`; `backend/Dockerfile` arranca con `java -jar` directo; `backend/src/main/resources/application.yml` fija `server.port: 8080` y deja `OCR_BASE_URL` con valor por defecto `http://localhost:8000` (sin `PORT` ni `OCR_HOSTPORT`); `frontend/nginx.conf.template` escucha en el puerto 80 y `frontend/Dockerfile` ya no define `PORT`; `ocr-service/Dockerfile` fija el puerto 8000; `compose.local.yml` y `README.md` sin menciones a Render.

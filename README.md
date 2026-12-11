@@ -75,5 +75,11 @@ Ver `frontend/README.md`: pantallas P01–P05, escala de diseño, estructura y p
 ## Pruebas del backend
 `cd backend && mvn test` (JUnit 5, Mockito, AssertJ).
 
+## Documentación
+- Estado, decisiones y pendientes: [`docs/COMPACT_Etiquetas.md`](docs/COMPACT_Etiquetas.md)
+- Hacia dónde va el proyecto: [`docs/ROADMAP_ALINEACION_Etiquetas.md`](docs/ROADMAP_ALINEACION_Etiquetas.md)
+- Índice completo: [`docs/README.md`](docs/README.md)
+- Los datos reales de marquillas **no** se versionan (ver `docs/adr/ADR-003`).
+
 ## Pendiente (siguientes fases)
-Formato real de marquilla (`V07206 VJF B06`), importación de Excel, edición de destinos con cambio de código, historial de 10 escaneos, `pg_trgm` para buscar candidatos con inventarios grandes, cámara en vivo, E2E.
+Formatos reales de marquilla (se cargan después de forma confidencial), importación de Excel, edición de destinos con cambio de código, historial de 10 escaneos, `pg_trgm` para buscar candidatos con inventarios grandes, cámara en vivo, E2E.
