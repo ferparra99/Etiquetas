@@ -10,6 +10,8 @@ Implementación del diseño de Figma **«Cable Trace – UI Etiquetas»**. Las m
 | **P03** Ingreso manual | `/manual` | Consulta por teclado. Encontrada → P02 · no encontrada → P04 |
 | **P04** Marquilla no registrada | `/no-registrada` | Lo leído/escrito, sugerencia más parecida del inventario y acciones |
 | **P05** Cámara sin permiso | `/permiso-camara` | Pasos para activar la cámara; reintentar o escribir el código |
+| **P06** Marquillas | `/marquillas` | Listado con búsqueda, *Nueva marquilla* e *Importar Excel* (reporte de filas rechazadas) |
+| **P07** Marquilla | `/marquillas/nueva`, `/marquillas/:id` | Formulario de alta y edición con extremos, selector de equipo y alta de equipos/ubicaciones en línea |
 
 ## Fidelidad con el mock (escala de diseño)
 El lienzo de Figma mide 709 × 1536 px. En `src/styles.scss`: `--u` es el menor factor entre el ancho (con tope de 480 px) y el alto del viewport, de modo que la pantalla completa siempre cabe sin scroll.
@@ -25,7 +27,7 @@ src/app/
 │   ├── camera/           CameraService (cámara trasera, captura recortada), cálculo del recorte
 │   ├── logging/          LoggerService + @LogFeature (consola + backend → logs/)
 │   ├── lookup/           CableLookupFacade, LookupSessionStore (signals), guardas de ruta
-│   ├── navigation/       AppRoute (rutas ↔ P01–P05), NavigationService
+│   ├── navigation/       AppRoute (rutas ↔ P01–P07), NavigationService
 │   └── ocr/              LabelReader (puerto) · ServerLabelReader (adaptador PaddleOCR) · confianza
 ├── domain/               modelos (Cable, respuestas)
 ├── features/             una carpeta por pantalla (scan, result, manual, unregistered, camera-permission)

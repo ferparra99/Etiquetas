@@ -1,6 +1,7 @@
 # Etiquetas / Cable Trace — Alineación a futuro (roadmap)
 
 > **Fecha:** 2026-12-11 · Complementa a [`COMPACT_Etiquetas.md`](COMPACT_Etiquetas.md) (dónde estamos). Aquí: **hacia dónde vamos y en qué orden**.
+> **Avance 2026-12-13 (REQ-010):** hechos ✅ los pasos 11, 12 y 13 (esquema V1, persistencia y proyecto activo), parte del 16–17 (parser por regex y factory), 23–24 (importación) y 26 (alta manual). Ver ADR-004.
 > **Novedad 2026-12-11:** la sección 4 contiene el **paso a paso** (48 pasos) de los ajustes necesarios.
 > No incluye datos de marquillas: el inventario se carga después, de forma confidencial (`adr/ADR-003`).
 
@@ -109,9 +110,9 @@ Trazabilidad: la columna *Resuelve* apunta a los pendientes del [`COMPACT`](COMP
 | # | Acción | Dónde / comando | Verificación | Tam. | Resuelve |
 |---|---|---|---|---|---|
 | 10 | **Congelar el modelo**: pasar el diagrama draw.io aprobado a `docs/architecture/modelo-datos-v5.md` (tablas, columnas, claves, índices) y marcar ADR-002 como **implementándose** | `docs/architecture/` | Revisión tuya antes de escribir SQL | S | Paso 1 |
-| 11 | **Migraciones Flyway** nuevas, una por bloque: `V4` usuario y proyecto · `V5` catálogos (equipo, tipo de cable, zona, ubicación) · `V6` formato · `V7` marquilla, extremo y puertos · `V8` patch cords y alias · `V9` consulta e `import_job`. FK compuestas por usuario; RLS opcional | `backend/src/main/resources/db/migration/` | `docker compose down -v && up` aplica todo desde cero sin errores | L | A2, Paso 1 |
-| 12 | **Adaptar la persistencia sin romper el contrato**: nuevas entidades JPA y repositorios por módulo, y que `JpaCableRepository` siga cumpliendo el puerto `CableRepository` sobre el esquema nuevo | `location/`, `project/`, `inventory/`, `cable/infrastructure/persistence` | Las pruebas de `SearchCableService` siguen verdes sin tocarlas | L | A2 |
-| 13 | **Quitar `DEFAULT_PROJECT_ID`**: puerto `ProjectContext` que resuelve el proyecto activo (en v1, por configuración `app.default-project`) | `shared/constants/ProjectConstants.java`, nuevo puerto en `project/domain/port` | Ninguna referencia a la constante; una prueba con dos proyectos aislados | M | A2 |
+| 11 ✅ | **Migraciones Flyway** nuevas, una por bloque: `V4` usuario y proyecto · `V5` catálogos (equipo, tipo de cable, zona, ubicación) · `V6` formato · `V7` marquilla, extremo y puertos · `V8` patch cords y alias · `V9` consulta e `import_job`. FK compuestas por usuario; RLS opcional | `backend/src/main/resources/db/migration/` | `docker compose down -v && up` aplica todo desde cero sin errores | L | A2, Paso 1 |
+| 12 ✅ | **Adaptar la persistencia sin romper el contrato**: nuevas entidades JPA y repositorios por módulo, y que `JdbcCableRepository` siga cumpliendo el puerto `CableRepository` sobre el esquema nuevo | `location/`, `project/`, `inventory/`, `cable/infrastructure/persistence` | Las pruebas de `SearchCableService` siguen verdes sin tocarlas | L | A2 |
+| 13 ✅ | **Quitar `DEFAULT_PROJECT_ID`**: puerto `ProjectContext` que resuelve el proyecto activo (en v1, por configuración `app.default-project`) | `shared/constants/ProjectConstants.java`, nuevo puerto en `project/domain/port` | Ninguna referencia a la constante; una prueba con dos proyectos aislados | M | A2 |
 | 14 | **Pruebas de integración**: Testcontainers (PostgreSQL 16), clase base reutilizable; probar migraciones, aislamiento por usuario y repositorios | `pom.xml`, `backend/src/test/.../integration` | `mvn verify` con Docker corre las pruebas de integración | M | M3, M4, Paso 9 |
 | 15 | Retirar la tabla plana `cable` del prototipo (migración `V10`) cuando R4 ya no la use | `db/migration` | Ninguna consulta la referencia | S | A2 |
 
@@ -119,8 +120,8 @@ Trazabilidad: la columna *Resuelve* apunta a los pendientes del [`COMPACT`](COMP
 
 | # | Acción | Dónde / comando | Verificación | Tam. | Resuelve |
 |---|---|---|---|---|---|
-| 16 | **Dominio `label`**: `LabelFormat` (id, nombre, regex con grupos con nombre), `ParsedLabel` (valores por grupo), puerto `LabelParser` | `label/domain/{model,port}` | Clases inmutables con validación en el constructor | M | Paso 2 |
-| 17 | **Parser genérico** `RegexLabelParser` + **`LabelParserFactory`** que elige el formato que coincide (Strategy + Factory, sin `if/else` por tipo) | `label/domain/service` | Prueba: texto de la familia A → parser A, de la B → parser B, desconocido → vacío | M | Paso 2 |
+| 16 ◐ | **Dominio `label`**: `LabelFormat` (id, nombre, regex con grupos con nombre), `ParsedLabel` (valores por grupo), puerto `LabelParser` | `label/domain/{model,port}` | Clases inmutables con validación en el constructor | M | Paso 2 |
+| 17 ◐ | **Parser genérico** `RegexLabelParser` + **`LabelParserFactory`** que elige el formato que coincide (Strategy + Factory, sin `if/else` por tipo) | `label/domain/service` | Prueba: texto de la familia A → parser A, de la B → parser B, desconocido → vacío | M | Paso 2 |
 | 18 | **Normalización de confusiones del OCR por segmento** (O↔0, I↔1, S↔5 solo donde el grupo espera dígitos o letras) como nuevo eslabón de `TextNormalizationChain` | `cable/domain/service` → mover a `label` | Prueba parametrizada con confusiones típicas | M | Paso 2 |
 | 19 | **Pruebas parametrizadas** por familia con **códigos ficticios** (casos felices, de borde y de error) | `label/…/test` | ≥ 80 % de cobertura en `label.domain` | M | M3 |
 | 20 | **Cargar los formatos** como filas de la tabla `formato` mediante una migración o un archivo de configuración **privado** (no versionado) | `private/` o importación | Al arrancar, el sistema lista los formatos activos en el log | M | Paso 2, ADR-003 |
@@ -131,10 +132,10 @@ Trazabilidad: la columna *Resuelve* apunta a los pendientes del [`COMPACT`](COMP
 | # | Acción | Dónde / comando | Verificación | Tam. | Resuelve |
 |---|---|---|---|---|---|
 | 22 | **Definir la plantilla de importación** con tu Excel real (en privado): columnas ↔ campos del modelo; en el repo solo una plantilla **vacía o ficticia** | `docs/` (plantilla vacía) | Tú validas la correspondencia columna a columna | S | Paso 3 |
-| 23 | **Puerto `InventoryReader`** + `PoiInventoryReader` (Apache POI) y **Template Method** `AbstractImportUseCase` (leer → validar → guardar → reportar) | `inventory/{domain,infrastructure}`, `pom.xml` | Importa un Excel ficticio de ejemplo | L | Paso 3, M4 |
-| 24 | **Validación por fila** usando los parsers de R2; duplicados; errores con número de fila; registro en `import_job` | `inventory/application` | Excel con filas malas → reporte con el motivo de cada una; las buenas se guardan | M | Paso 3 |
+| 23 ✅ | **Puerto `InventoryReader`** + `PoiInventoryReader` (Apache POI) y **Template Method** `AbstractImportUseCase` (leer → validar → guardar → reportar) | `inventory/{domain,infrastructure}`, `pom.xml` | Importa un Excel ficticio de ejemplo | L | Paso 3, M4 |
+| 24 ◐ | **Validación por fila** usando los parsers de R2; duplicados; errores con número de fila; registro en `import_job` | `inventory/application` | Excel con filas malas → reporte con el motivo de cada una; las buenas se guardan | M | Paso 3 |
 | 25 | **Endpoint** `POST /api/imports` (multipart, tamaño limitado) y modo de importación **desde ruta privada** por línea de comandos o perfil | `inventory/api`, `shared/config` | El archivo real nunca queda en el repo; el log solo cuenta filas, no contenido | M | Paso 3, ADR-003 |
-| 26 | **Alta manual** de cables faltantes: `CreateCableUseCase` + endpoint + pantalla del frontend | `inventory/`, `frontend/features/` | Se crea un cable y aparece en la búsqueda | M | Paso 3 |
+| 26 ✅ | **Alta manual** de cables faltantes: `CreateCableUseCase` + endpoint + pantalla del frontend | `inventory/`, `frontend/features/` | Se crea un cable y aparece en la búsqueda | M | Paso 3 |
 | 27 | **Catálogos**: lectura y alta de equipo, tipo de cable, zona y ubicación | `location/` | Los desplegables de alta manual salen de los catálogos | M | Paso 4 |
 | 28 | **Importar el inventario real** en tu equipo y revisar el reporte de errores | Local, ruta privada | Informe de filas rechazadas revisado por ti | M | — |
 
@@ -144,7 +145,7 @@ Trazabilidad: la columna *Resuelve* apunta a los pendientes del [`COMPACT`](COMP
 |---|---|---|---|---|---|
 | 29 | **Resultado estructurado**: `CableLocationResult` con *Builder* (equipo, inicio, destino, puerto/posición) y texto amigable | `cable/domain/model`, `cable/application/dto` | Pruebas por familia sobre el texto final | M | Paso 7 |
 | 30 | **Patch cords**: resolver el vínculo por número hacia la marquilla relacionada; **marquillas obsoletas** → su equivalente vigente | `cable/application` | Escanear un patch cord muestra también el cable vinculado | M | D-13 |
-| 31 | **`pg_trgm`**: extensión + índice GIN y consulta por similitud en SQL; eliminar `findAll` + Levenshtein en memoria | nueva migración, `JpaCableRepository` | Con inventario completo la búsqueda responde en < 200 ms (medir) | M | A3 |
+| 31 | **`pg_trgm`**: extensión + índice GIN y consulta por similitud en SQL; eliminar `findAll` + Levenshtein en memoria | nueva migración, `JdbcCableRepository` | Con inventario completo la búsqueda responde en < 200 ms (medir) | M | A3 |
 | 32 | **Alinear el contrato con el frontend**: DTO con `medium` (si el modelo lo define), `cable.model.ts`, `CableViewFactory` y P02 por familia | `frontend/domain`, `features/result` | P02 correcto para cada familia; specs actualizados | M | M2 |
 
 ### Fase R5 · Edición e historial

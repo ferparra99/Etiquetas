@@ -1,15 +1,17 @@
 /**
  * Cable del inventario tal como lo devuelve el backend.
- * Los campos opcionales son los que el diseño muestra pero la base de datos aún no tiene
- * (medio, etc.): si no llegan, la pantalla no los muestra.
+ * Los campos opcionales son los que no todo cable tiene (medio, tipo de equipo): si no llegan, la pantalla no los muestra.
  */
 export interface Cable {
   code: string;
   cableType: string | null;
   originLocation: string;
   originDetail: string | null;
+  /** Tipo de equipo del extremo (catálogo): ayuda a elegir su ilustración. */
+  originType?: string | null;
   destinationLocation: string;
   destinationDetail: string | null;
+  destinationType?: string | null;
   medium?: string | null;
 }
 

@@ -11,10 +11,13 @@ public record CableSearchResponse(
     public record CableDto(
             String code,
             String cableType,
+            String medium,
             String originLocation,
             String originDetail,
+            String originType,
             String destinationLocation,
-            String destinationDetail) {
+            String destinationDetail,
+            String destinationType) {
     }
 
     public record CandidateDto(CableDto cable, double similarity) {

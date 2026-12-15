@@ -1,0 +1,267 @@
+@use 'functions' as *;
+@use 'screen' as *;
+@use 'form-fields' as *;
+
+:host {
+  display: block;
+}
+
+.screen {
+  @include screen(var(--page-bg));
+  gap: px(16);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  height: px(84);
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: px(8);
+  padding: px(12) 0;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: fs(21);
+  font-weight: 500;
+  letter-spacing: px(0.4);
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+.title {
+  margin: 0;
+  font-size: fs(42);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text-strong);
+}
+
+.description {
+  margin: 0;
+  font-size: fs(22);
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: px(16);
+}
+
+.file-input {
+  display: none;
+}
+
+.template-link {
+  align-self: center;
+  font-size: fs(21);
+  color: var(--destination-primary);
+  text-decoration: underline;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: px(12);
+  padding: px(24);
+  border: bw(1) solid var(--card-border);
+  border-radius: px(20);
+  background: var(--card-bg);
+
+  &.danger {
+    border-color: var(--danger-surface-border);
+    background: var(--danger-surface-bg);
+  }
+}
+
+.card-title {
+  margin: 0;
+  font-size: fs(26);
+  font-weight: 700;
+  color: var(--text-strong);
+
+  &.small {
+    font-size: fs(22);
+  }
+}
+
+.muted {
+  margin: 0;
+  font-size: fs(21);
+  line-height: 1.4;
+  color: var(--text-soft);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: px(8);
+  margin: 0;
+
+  div {
+    display: flex;
+    flex-direction: column;
+    gap: px(4);
+    padding: px(12);
+    border-radius: px(12);
+    background: var(--bg-surface-muted);
+  }
+
+  dt {
+    font-size: fs(18);
+    color: var(--text-soft);
+  }
+
+  dd {
+    margin: 0;
+    font-size: fs(30);
+    font-weight: 700;
+    color: var(--text-strong);
+  }
+
+  .ok {
+    color: var(--success-primary);
+  }
+
+  .bad {
+    color: var(--error-primary);
+  }
+}
+
+.warning {
+  margin: 0;
+  padding: px(14);
+  border: bw(1) solid var(--attention-border);
+  border-radius: px(12);
+  background: var(--attention-bg);
+  font-size: fs(20);
+  line-height: 1.4;
+  color: var(--attention-text);
+}
+
+.issues {
+  display: flex;
+  flex-direction: column;
+  gap: px(8);
+  max-height: px(520);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: px(2);
+    padding: px(10) px(12);
+    border-radius: px(10);
+    background: var(--bg-surface-muted);
+  }
+}
+
+.issue-row {
+  font-size: fs(19);
+  font-weight: 700;
+  color: var(--error-primary);
+}
+
+.issue-text {
+  font-size: fs(20);
+  line-height: 1.4;
+  color: var(--text-strong);
+  overflow-wrap: anywhere;
+}
+
+.link {
+  @include link-button;
+}
+
+.search {
+  display: flex;
+  flex-direction: column;
+  gap: px(8);
+}
+
+.control {
+  @include control;
+}
+
+.error {
+  margin: 0;
+  font-size: fs(21);
+  color: var(--error-primary);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: px(12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: px(6);
+  width: 100%;
+  padding: px(18) px(20);
+  border: bw(1) solid var(--card-border);
+  border-radius: px(16);
+  background: var(--card-bg);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--success-primary);
+  }
+}
+
+.row-main {
+  display: flex;
+  align-items: center;
+  gap: px(12);
+}
+
+.code {
+  font-size: fs(26);
+  font-weight: 700;
+  color: var(--origin-primary);
+  overflow-wrap: anywhere;
+}
+
+.badge {
+  padding: px(4) px(12);
+  border-radius: 999px;
+  background: var(--attention-bg);
+  font-size: fs(17);
+  color: var(--attention-text);
+}
+
+.row-text,
+.row-route,
+.row-type {
+  font-size: fs(20);
+  color: var(--text-soft);
+  overflow-wrap: anywhere;
+}
+
+.row-route {
+  color: var(--text-strong);
+}
+
+.empty {
+  padding: px(24);
+  text-align: center;
+  font-size: fs(21);
+  color: var(--text-soft);
+}

@@ -23,9 +23,12 @@ public final class CableMapper {
         return new CableDto(
                 cable.code(),
                 cable.cableType(),
+                cable.medium(),
                 cable.originLocation(),
                 cable.originDetail(),
+                cable.originType(),
                 cable.destinationLocation(),
-                cable.destinationDetail());
+                cable.destinationDetail(),
+                cable.destinationType());
     }
 }

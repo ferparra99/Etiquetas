@@ -22,3 +22,19 @@ export const CLIENT_LOG_ENDPOINT = '/api/client-logs';
 export const LOG_FLUSH_INTERVAL_MS = 5000;
 export const LOG_BATCH_SIZE = 10;
 export const LOG_MODULE_NAME = 'frontend';
+
+/** Gestión de marquillas (P06–P07). Los límites reflejan las columnas de V1__esquema_inicial. */
+export const MARQUILLA_LIMITS = {
+  texto: 200,
+  codigo: 80,
+  medio: 20,
+  textoExtremo: 120,
+  detalle: 80,
+  puerto: 40,
+  longitudMax: 9999.99,
+  maxExtremos: 3,
+} as const;
+export const MARQUILLA_PAGE_SIZE = 20;
+export const SEARCH_DEBOUNCE_MS = 300;
+export const IMPORT_MAX_BYTES = 10 * 1024 * 1024;
+export const IMPORT_TEMPLATE_URL = 'plantillas/plantilla_importacion.xlsx';

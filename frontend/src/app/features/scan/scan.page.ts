@@ -72,6 +72,11 @@ export class ScanPage implements AfterViewInit, OnDestroy {
     this.navigation.back();
   }
 
+  /** Abre la gestión de marquillas (alta, edición e importación de Excel). */
+  protected openMarquillas(): void {
+    void this.navigation.go(AppRoute.Marquillas);
+  }
+
   protected onIdentifierInput(event: Event): void {
     this.identifier.set((event.target as HTMLInputElement).value);
   }

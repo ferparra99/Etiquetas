@@ -1,14 +1,20 @@
 package com.etiquetas.cables.cable.domain.model;
 
-/** Cable del inventario. Los extremos son genéricos: el formato real de marquilla se define en la v1. */
+/**
+ * Cable del inventario tal como se consulta: cada extremo se resume en un lugar (equipo, ubicación o texto
+ * impreso), un detalle (puerto) y el tipo de equipo, que sirve para elegir su ilustración.
+ */
 public record Cable(
         Long id,
         String code,
         String cableType,
+        String medium,
         String originLocation,
         String originDetail,
+        String originType,
         String destinationLocation,
-        String destinationDetail) {
+        String destinationDetail,
+        String destinationType) {
 
     public Cable {
         if (code == null || code.isBlank()) {

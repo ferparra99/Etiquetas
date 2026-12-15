@@ -1,6 +1,5 @@
 package com.etiquetas.cables.cable.application;
 
-import static com.etiquetas.cables.shared.constants.ProjectConstants.DEFAULT_PROJECT_ID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.when;
@@ -26,6 +25,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class SearchCableServiceTest {
 
     private static final String CODE = "ZX0234 QWE R56";
+    private static final long PROJECT_ID = 7L;
 
     @Mock
     private CableRepository repository;
@@ -35,12 +35,12 @@ class SearchCableServiceTest {
     @BeforeEach
     void setUp() {
         var normalizer = new TextNormalizationChain(List.of(new UppercaseNormalizer(), new CollapseSpacesNormalizer()));
-        service = new SearchCableService(repository, normalizer, new LevenshteinSimilarity());
+        service = new SearchCableService(repository, normalizer, new LevenshteinSimilarity(), () -> PROJECT_ID);
     }
 
     @Test
     void returnsExactMatchAfterNormalizing() {
-        when(repository.findByCode(DEFAULT_PROJECT_ID, CODE)).thenReturn(Optional.of(cable(CODE)));
+        when(repository.findByCode(PROJECT_ID, CODE)).thenReturn(Optional.of(cable(CODE)));
 
         CableSearchResponse response = service.search("  zx0234  qwe r56 ");
 
@@ -51,8 +51,8 @@ class SearchCableServiceTest {
 
     @Test
     void suggestsClosestCodeWhenOcrConfusesCharacters() {
-        when(repository.findByCode(DEFAULT_PROJECT_ID, "ZXO234 QWE R56")).thenReturn(Optional.empty());
-        when(repository.findAll(DEFAULT_PROJECT_ID)).thenReturn(List.of(cable(CODE), cable("ZZZZZZ")));
+        when(repository.findByCode(PROJECT_ID, "ZXO234 QWE R56")).thenReturn(Optional.empty());
+        when(repository.findAll(PROJECT_ID)).thenReturn(List.of(cable(CODE), cable("ZZZZZZ")));
 
         CableSearchResponse response = service.search("ZXO234 QWE R56");
 
@@ -67,6 +67,6 @@ class SearchCableServiceTest {
     }
 
     private static Cable cable(String code) {
-        return new Cable(1L, code, "Ejemplo", "Estudio A", "Wallbox 3", "Rack #2", "Puerto 6");
+        return new Cable(1L, code, "Ejemplo", null, "Wallbox 3", "Puerto 6", "Toma de red", "Rack #2", "Puerto 6", null);
     }
 }

@@ -2,6 +2,7 @@
 
 > **Fecha de corte:** 2026-12-11 · **Fuente:** repositorio `ferparra99/Etiquetas`, rama más avanzada `construccion/frontend-iconos` (commit `137ce1d`, 2026-11-29) + decisiones tomadas en las conversaciones del proyecto.
 > **Confidencialidad:** este documento **no contiene la lista ni la información de las marquillas** (códigos, destinos, distribución de racks, cantidades). Esos datos se cargarán después y de forma confidencial (ver §7 y `adr/ADR-003`).
+> **Actualización 2026-12-13 (REQ-010):** el esquema `V1__esquema_inicial` ya está integrado; hay formulario de alta/edición de marquillas (P06–P07) e importación de Excel; la persistencia pasó de JPA a JDBC. Lo hecho se marca con ✅ en las secciones 1, 3, 5 y 6. Detalle: `adr/ADR-004`, `manuals/IMPORTACION_EXCEL.md`.
 > Documento hermano: [`ROADMAP_ALINEACION_Etiquetas.md`](ROADMAP_ALINEACION_Etiquetas.md) (hacia dónde va el proyecto).
 
 ---
@@ -14,11 +15,11 @@
 
 | Área | Semáforo | En una línea |
 |---|---|---|
-| Frontend (Angular, 5 pantallas) | 🟢 | Compila; implementa el diseño de Figma; 6 archivos de prueba. |
+| Frontend (Angular, 7 pantallas) | 🟢 | Compila; P01–P05 del diseño de Figma + P06 listado/importación y P07 formulario (REQ-010). |
 | OCR (PaddleOCR en servicio Python) | 🟢 | Decidido y funcionando; falta unificar las dos variantes del servicio. |
-| Backend (módulos `scan` y `cable`) | 🟡 | Funciona sobre esquema provisional; **no verificado en la última sesión** (sin Maven). |
-| Modelo de datos real (multi-formato) | 🔴 | Aprobado en conversación, **sin implementar**. |
-| Importación Excel / alta manual / edición / historial | 🔴 | No iniciados. |
+| Backend (módulos `scan`, `cable`, `label`, `location`, `inventory`, `project`) | 🟡 | Sobre `V1__esquema_inicial` con JDBC; SQL y lógica probados, pero **`mvn test` y el arranque de Spring no se han ejecutado** (sin Maven). |
+| Modelo de datos real (multi-formato) | 🟡 | ✅ `V1__esquema_inicial` integrado y en uso. Falta resolver equipo/ubicación/puerto desde los segmentos del formato y la tabla de consultas. |
+| Importación Excel / alta manual / edición / historial | 🟡 | ✅ Alta, edición e importación de Excel. Falta historial de escaneos y regenerar el código al editar. |
 | CI, pruebas de integración y E2E | 🔴 | No iniciados. |
 | Despliegue (VPS casero + HTTPS) | 🟡 | Decisiones de hardware y HTTPS abiertas. |
 
@@ -45,7 +46,7 @@ flowchart LR
 
 | Patrón | Dónde |
 |---|---|
-| Adapter | `OcrEngine` ← `PaddleOcrHttpAdapter`; `CableRepository` ← `JpaCableRepository`; `LabelReader` ← `ServerLabelReader` (front) |
+| Adapter | `OcrEngine` ← `PaddleOcrHttpAdapter`; `CableRepository` ← `JdbcCableRepository`; `LabelReader` ← `ServerLabelReader` (front) |
 | Strategy | `SimilarityStrategy` (`LevenshteinSimilarity`); resolución de icono por equipo (front) |
 | Chain / Composite | `TextNormalizationChain` (mayúsculas → espacios) |
 | Decorator vía AOP | `@LogFeature` + `FeatureLoggingAspect` (back) y `@LogFeature` (front) |
@@ -64,10 +65,10 @@ flowchart LR
 |---|---|---|
 | 0 · Base | 🟡 Parcial | ✅ repo, estructura, Docker Compose, PostgreSQL, Flyway, logging, `REQUESTS_LOG.md`. ❌ **CI (GitHub Actions)**. |
 | 1 · Dominio y parser | ⛔ Reemplazada | El "formato único v1" quedó obsoleto: los formatos reales son varios y distintos. Se sustituye por el modelo multi-formato (ADR-002). |
-| 2 · Inventario | 🔴 No iniciada | Hoy solo hay tabla plana + semilla demo. Sin importación Excel, sin alta manual, sin catálogos. |
+| 2 · Inventario | 🟡 Parcial | ✅ esquema real, alta manual, edición, importación Excel, catálogos y alta de ubicaciones/equipos. ❌ resolución completa por segmentos del formato. |
 | 3 · Búsqueda | 🟡 Parcial | ✅ exacta + candidatos parecidos. ❌ desglose por formato, historial. |
 | 4 · Escaneo por foto | 🟢 Prototipo | Cámara trasera en vivo, captura recortada, OCR, texto editable, consultar (P01–P05). |
-| 5 · Edición e historial | 🔴 No iniciada | Ni edición con regeneración de código ni historial de 10 escaneos. |
+| 5 · Edición e historial | 🟡 Parcial | ✅ edición de marquillas (el código se cambia a mano y queda en `marquilla_historial`). ❌ regeneración automática del código; ❌ historial de 10 escaneos. |
 | 6 · Cámara en vivo | 🟡 Parcial | La vista es en vivo, pero la captura es manual (sin detección continua). |
 | 7 · Cierre v1 | 🔴 No iniciada | E2E, medición de precisión OCR, documentación final, demo. |
 
@@ -101,11 +102,11 @@ flowchart LR
 
 ## 5. ⚠️ Pasos NO ejecutados
 
-1. **Modelo de datos real (ADR-002):** migraciones Flyway `V4+` con usuarios, formatos, marquillas, extremos, catálogos, puertos, patch cords, alias, consultas, `import_job`. El diagrama draw.io aprobado **no está en el repo**.
+1. ✅ *(esquema integrado — REQ-010; pendiente consultas y resolución por segmentos)* **Modelo de datos real (ADR-002):** migraciones Flyway `V4+` con usuarios, formatos, marquillas, extremos, catálogos, puertos, patch cords, alias, consultas, `import_job`. El diagrama draw.io aprobado **no está en el repo**.
 2. **Parsers por familia de formato** (Strategy + Factory) con regex de grupos nombrados y pruebas parametrizadas.
-3. **Importación masiva de Excel** (Apache POI, Template Method, reporte de errores por fila) y **alta manual** de cables faltantes.
-4. **Catálogos** (equipo, tipo de cable, zona, ubicación) y su administración.
-5. **Edición** de origen/destino con **regeneración del código** de la marquilla.
+3. ✅ *(hecho — REQ-010; falta probarla con un `.xlsx` real)* **Importación masiva de Excel** (Apache POI, Template Method, reporte de errores por fila) y **alta manual** de cables faltantes.
+4. ✅ *(parcial — REQ-010)* **Catálogos**: lectura, alta de ubicaciones y equipos; falta administrar los valores de catálogo.
+5. ✅ *(parcial — REQ-010)* **Edición** de marquillas hecha; falta la **regeneración automática del código**.
 6. **Historial** de los últimos 10 escaneos.
 7. **Búsqueda multi-formato** con desglose, patch cords vinculados y resultado amigable por familia.
 8. **CI con GitHub Actions** (compilar + pruebas en cada push). No existe `.github/workflows/`.
@@ -125,8 +126,8 @@ flowchart LR
 | # | Pendiente | Detalle |
 |---|---|---|
 | A1 | **Backend sin verificar** | No se pudo compilar ni correr `mvn test` en la sesión de este compact (sin acceso a Maven Central). Hay 3 clases de prueba: `LevenshteinSimilarityTest`, `SearchCableServiceTest`, `ScanLabelServiceTest`. |
-| A2 | **Esquema provisional** | `cable` es una tabla plana (`origin_location/detail`, `destination_location/detail`); `DEFAULT_PROJECT_ID = 1` está fijo en `ProjectConstants`. Sustituir por ADR-002. |
-| A3 | **Búsqueda que no escala** | Sin coincidencia exacta, `SearchCableService` hace `findAll` y calcula Levenshtein en memoria. Con inventarios grandes: `pg_trgm` + índice, o candidatos por prefijo/trigramas en SQL. |
+| A2 | ✅ ~~**Esquema provisional**~~ *(resuelto en REQ-010)* | `cable` es una tabla plana (`origin_location/detail`, `destination_location/detail`); `DEFAULT_PROJECT_ID = 1` está fijo en `ProjectConstants`. Sustituir por ADR-002. |
+| A3 | **Búsqueda que no escala** *(sigue igual con el esquema nuevo)* | Sin coincidencia exacta, `SearchCableService` hace `findAll` y calcula Levenshtein en memoria. Con inventarios grandes: `pg_trgm` + índice, o candidatos por prefijo/trigramas en SQL. |
 | A4 | **Seguridad básica** | `/api/scan` (hasta 10 MB) y `/api/client-logs` sin límite de frecuencia; Swagger expuesto sin perfil de producción; contraseñas por defecto (`etiquetas`) en `docker-compose.yml`; el contenedor del backend corre como root; puertos 8000/8081 publicados en todas las interfaces (en `compose.local.yml` sí van a `127.0.0.1`). |
 | A5 | **Dos servicios OCR divergentes** | `ocr-service/` (PaddleOCR 3.x, PP-OCRv5, paddlepaddle 3.2.2) y `ocr-service-local/` (PaddleOCR 2.10, PP-OCRv4, `lang=en`), y `compose.local.yml` usa el segundo. Definir cuál es el canónico (¿el "local" es por el hardware limitado? — por confirmar) o unificar con una variable. Riesgo: precisión distinta entre entornos. |
 | A6 | **Documentación desactualizada** | El *Planning v1.4* y la *Guía v1.0* del repo siguen describiendo el formato único v1, Tesseract.js y un esquema que ya no aplican. ADR-001 sigue "propuesta". → Archivar (`docs/archive/`) y regenerar a partir de este compact + roadmap. |
@@ -135,7 +136,7 @@ flowchart LR
 | # | Pendiente | Detalle |
 |---|---|---|
 | M1 | **Código duplicado/legacy en el frontend** | `features/scan/scan.component.*` (ruta antigua, ya sin enrutar), `core/api.service.ts` ↔ `core/api/api.service.ts`, `shared/constants.ts` ↔ `shared/constants/app.constants.ts`, `core/image.util.ts`, `styles.css` ↔ `styles.scss`, `nginx.conf` (el Dockerfile usa `nginx.conf.template`). Solo `scan.component.ts` referencia los duplicados; borrarlos y recompilar. |
-| M2 | **Contrato front/back desalineado** | El front espera `cable.medium` (opcional) y el back no lo envía. Resolver con el modelo v5. |
+| M2 | ✅ ~~**Contrato front/back desalineado**~~ *(resuelto: el back envía `medium`, `originType`, `destinationType`)* | El front espera `cable.medium` (opcional) y el back no lo envía. Resolver con el modelo v5. |
 | M3 | **Cobertura de pruebas baja** | Back: 3 clases (sin controladores, sin repositorio, sin `ClientLogController`). Front: 6 archivos `spec` (Karma requiere Chrome; no se ejecutaron en esta sesión). Meta del plan: ≥ 80 % en `domain` y `application`. |
 | M4 | **Dependencias del plan ausentes** | `pom.xml` no incluye Apache POI, Testcontainers, Bean Validation ni Actuator (el back no tiene *healthcheck* en Compose). Los mappers son clases estáticas (el plan decía MapStruct: decidir). |
 | M5 | **REQUESTS_LOG** | El commit `137ce1d` (iconos y semilla) no tenía entrada → se registró retroactivamente como REQ-007. Los REQ-002, REQ-003 y REQ-005 siguen "en curso"; el orden del archivo no es cronológico. |

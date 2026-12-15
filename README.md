@@ -1,4 +1,4 @@
-# Etiquetas — prototipo v0.1
+# Etiquetas — prototipo v0.2
 
 Escanear una marquilla con el celular → OCR (PaddleOCR) → texto editable → buscar el cable en el inventario.
 Si el OCR falla en algún carácter, se proponen los códigos más parecidos del inventario.
@@ -26,30 +26,13 @@ La pantalla principal (P01) usa la **cámara trasera en vivo** (`getUserMedia`),
 
 Probar solo el OCR: `curl -F "file=@marquilla.jpg" http://localhost:8000/ocr`
 
-## Códigos de demostración (iconos por tipo de equipo)
-La migración `V3__seed_equipment_icons.sql` carga 19 marquillas demo en el proyecto 1. Cada `origin_location` activa un icono distinto en P02; el destino siempre es `Rack #1` (icono `patch-panel`) con `Puerto 1`–`Puerto 19`. Búscalos en P03 (Búsqueda manual).
-
-| Código | Icono | Equipo |
-|---|---|---|
-| `DEMO ROUTER` | router | Router principal |
-| `DEMO SWITCH` | network-switch | Switch de red |
-| `DEMO ENCODER` | encoder | Encoder SDI |
-| `DEMO PC` | pc | PC de edición |
-| `DEMO FRAME` | frame | Frame de video |
-| `DEMO SERVER` | server | Servidor de video |
-| `DEMO NAS` | nas | NAS principal |
-| `DEMO CONSOLA` | console | Consola de audio |
-| `DEMO MEZCLADOR` | mixer | Mezclador FOH |
-| `DEMO INTERFAZ` | audio-interface | Interfaz de audio |
-| `DEMO PREAMP` | preamp | Preamplificador |
-| `DEMO MICROFONO` | mic | Micrófono 1 |
-| `DEMO MONITOR` | monitor | Monitor de video |
-| `DEMO SWITCHER` | switcher | Switcher de video |
-| `DEMO CAMARA` | camera | Cámara 1 |
-| `DEMO CAPTURADORA` | capture-card | Capturadora HDMI |
-| `DEMO SDI` | sdi-converter | Convertidor SDI |
-| `DEMO BLACKBOX` | blackbox | BlackBox |
-| `DEMO STAGEBOX` | stage-box | Stage Box 1 |
+## Base de datos y gestión de marquillas
+- El esquema vive en `backend/src/main/resources/db/migration/V1__esquema_inicial.sql` (Flyway lo aplica al arrancar el backend) y `V2__catalogos_base_demo.sql` crea el «Proyecto demo» y los catálogos base.
+- PostgreSQL queda expuesto solo en `127.0.0.1:5432` para herramientas locales (DBeaver, psql).
+- El proyecto activo se elige por nombre con la variable `ETIQUETAS_PROYECTO` del backend (por defecto `Proyecto demo`). Para crear otro: `database/scripts/nuevo_proyecto.sql`.
+- En la app: **P01 → botón de lista** (o **P04 → Registrar marquilla**) abre *Marquillas*: alta, edición y **Importar Excel**. Manual: [`docs/manuals/IMPORTACION_EXCEL.md`](docs/manuals/IMPORTACION_EXCEL.md).
+- Para ver las ilustraciones de equipo con datos ficticios: `database/sample-data/demo_marquillas.sql` (códigos `DEMO …`, ver su encabezado).
+- Si venías del prototipo (tabla `cable` plana), recrea la base: `docker compose down -v && docker compose up --build`.
 
 ## Ajustar el OCR
 Variables `OCR_*` en `.env` (ver `.env.example`) y `docker compose up -d ocr`. El tiempo de cada lectura se muestra en la app (`OCR: N ms`).
@@ -58,13 +41,17 @@ Variables `OCR_*` en `.env` (ver `.env.example`) y `docker compose up -d ocr`. E
 ```
 backend/src/main/java/com/etiquetas/cables/
 ├── scan/   domain(port OcrEngine) · application · infrastructure(PaddleOcrHttpAdapter) · api
-├── cable/  domain(ports, Strategy, normalizadores) · application · infrastructure(JPA) · api
-└── shared/ logging (@LogFeature + AOP) · exception · constants
+├── cable/     domain(ports, Strategy, normalizadores) · application · infrastructure(JDBC) · api   → consulta por escaneo
+├── label/     domain(parser por regex de los formatos de la BD) · application(Factory) · infrastructure(JDBC)
+├── location/  catálogos, ubicaciones, equipos y puertos
+├── inventory/ marquillas (alta/edición) · importación de Excel (Template Method, POI)
+├── project/   proyecto activo
+└── shared/    logging (@LogFeature + AOP) · exception · constants · base
 ```
 Regla: `api → application → domain ← infrastructure`.
 
 ## Frontend (Angular · diseño de Figma «Cable Trace – UI Etiquetas»)
-Ver `frontend/README.md`: pantallas P01–P05, escala de diseño, estructura y pruebas.
+Ver `frontend/README.md`: pantallas P01–P07 (P06 listado e importación, P07 formulario de marquilla), escala de diseño, estructura y pruebas.
 
 ## Logs
 - Cada caso de uso marcado con `@LogFeature("nombre")` registra inicio, fin, duración y errores.

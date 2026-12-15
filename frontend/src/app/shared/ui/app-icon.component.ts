@@ -5,9 +5,9 @@ export type IconName =
   | 'alert' | 'arrow-left' | 'audio-interface' | 'blackbox' | 'cam' | 'camera' | 'camera-off'
   | 'capture-card' | 'check-circle' | 'console' | 'corner-bl' | 'corner-br' | 'corner-tl'
   | 'corner-tr' | 'desk' | 'encoder' | 'ethernet-port' | 'frame' | 'info' | 'list' | 'mic'
-  | 'mixer' | 'monitor' | 'nas' | 'network-switch' | 'patch-panel' | 'pc' | 'pencil' | 'plug'
+  | 'mixer' | 'monitor' | 'nas' | 'network-switch' | 'patch-panel' | 'pc' | 'pencil' | 'plug' | 'plus'
   | 'preamp' | 'refresh-cw' | 'router' | 'scan' | 'scan-text' | 'sdi-converter' | 'search'
-  | 'server' | 'stage-box' | 'switcher';
+  | 'server' | 'stage-box' | 'switcher' | 'upload';
 
 /** Icono SVG exportado de Figma (public/icons). Tamaño en px de diseño, escalado con `--u`. */
 @Component({

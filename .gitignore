@@ -15,4 +15,5 @@ SESION.md
 private/
 *.xlsx
 *.xls
+!frontend/public/plantillas/plantilla_importacion.xlsx
 inventario*.csv

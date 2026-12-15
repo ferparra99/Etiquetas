@@ -26,4 +26,14 @@ export class NavigationService {
   go(route: AppRouteValue, options?: { replaceUrl?: boolean }): Promise<boolean> {
     return this.router.navigateByUrl(routeLink(route), options);
   }
+
+  /** Va a una ruta con parámetros de consulta (p. ej. precargar el formulario de alta). */
+  goWithQuery(route: AppRouteValue, queryParams: Record<string, string>): Promise<boolean> {
+    return this.router.navigate([routeLink(route)], { queryParams });
+  }
+
+  /** Va a una URL ya armada (rutas con parámetros, como la edición de una marquilla). */
+  open(url: string, options?: { replaceUrl?: boolean }): Promise<boolean> {
+    return this.router.navigateByUrl(url, options);
+  }
 }

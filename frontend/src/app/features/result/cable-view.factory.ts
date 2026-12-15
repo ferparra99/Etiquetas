@@ -19,8 +19,8 @@ export class CableViewFactory {
   private readonly icons = inject(EquipmentIconResolver);
 
   create(cable: Cable): CableView {
-    const origin = this.endpoint(cable.originLocation, cable.originDetail);
-    const destination = this.endpoint(cable.destinationLocation, cable.destinationDetail);
+    const origin = this.endpoint(cable.originLocation, cable.originDetail, cable.originType);
+    const destination = this.endpoint(cable.destinationLocation, cable.destinationDetail, cable.destinationType);
     return {
       code: cable.code,
       description: present(cable.cableType),
@@ -31,8 +31,10 @@ export class CableViewFactory {
     };
   }
 
-  private endpoint(location: string, detail: string | null): EndpointView {
-    return { name: location.trim(), detail: present(detail), icon: this.icons.resolve(location) };
+  /** El tipo de equipo (catálogo) se suma al nombre solo para elegir la ilustración. */
+  private endpoint(location: string, detail: string | null, type?: string | null): EndpointView {
+    const iconKey = [location, present(type)].filter(Boolean).join(' ');
+    return { name: location.trim(), detail: present(detail), icon: this.icons.resolve(iconKey) };
   }
 
   private route(origin: EndpointView, destination: EndpointView, medium?: string): RouteRow[] {

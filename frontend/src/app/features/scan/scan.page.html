@@ -1,6 +1,7 @@
 <main class="screen">
   <header class="nav">
     <app-icon-button icon="arrow-left" label="Volver" (pressed)="goBack()" />
+    <app-icon-button icon="list" label="Gestionar marquillas" variant="outline" (pressed)="openMarquillas()" />
     <app-icon-button icon="cam" label="Capturar marquilla" [disabled]="!canCapture()" (pressed)="capture()" />
   </header>
 

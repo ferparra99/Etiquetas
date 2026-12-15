@@ -56,6 +56,12 @@ export class UnregisteredPage {
     void this.navigation.go(AppRoute.Manual);
   }
 
+  /** "Registrar marquilla": abre el alta (P07) con el texto leído ya escrito. */
+  protected registerLabel(): void {
+    const text = this.session()?.query ?? '';
+    void this.navigation.goWithQuery(AppRoute.MarquillaNew, text.trim() ? { texto: text.trim() } : {});
+  }
+
   /** "Volver a escribir": abre P03 con el campo vacío. */
   protected writeAgain(): void {
     this.store.setManualDraft('');

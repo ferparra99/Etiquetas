@@ -1,0 +1,237 @@
+<main class="screen">
+  <header class="header">
+    <app-icon-button icon="arrow-left" label="Volver" (pressed)="goBack()" />
+  </header>
+
+  <section class="intro">
+    <p class="eyebrow">{{ isEdit() ? 'Edición' : 'Alta' }}</p>
+    <h1 class="title">{{ title() }}</h1>
+  </section>
+
+  @if (loading()) {
+    <p class="muted" role="status">Cargando…</p>
+  } @else if (loadError()) {
+    <section class="card danger" role="alert">
+      <p class="card-title">No se pudo abrir la marquilla</p>
+      <p class="muted">{{ loadError() }}</p>
+    </section>
+  } @else {
+    <section class="card" aria-label="Datos de la marquilla">
+      <p class="card-title">Marquilla</p>
+
+      <div class="field">
+        <label class="label" for="texto">Texto impreso *</label>
+        <input
+          id="texto"
+          class="control"
+          type="text"
+          autocomplete="off"
+          autocapitalize="characters"
+          [attr.maxlength]="limits.texto"
+          [value]="form().textoCompleto"
+          (input)="patchForm('textoCompleto', valueOf($event))"
+        />
+        <p class="hint">Tal como está impreso en el cable.</p>
+      </div>
+
+      <div class="field">
+        <label class="label" for="codigo">Código</label>
+        <input
+          id="codigo"
+          class="control"
+          type="text"
+          autocomplete="off"
+          autocapitalize="characters"
+          placeholder="Se deduce del formato"
+          [attr.maxlength]="limits.codigo"
+          [value]="form().codigo"
+          (input)="patchForm('codigo', valueOf($event))"
+        />
+        <p class="hint">
+          Déjalo vacío para que se tome del formato de la marquilla (o del texto completo si no coincide con ninguno).
+          @if (formato(); as nombre) {
+            Formato detectado: <strong>{{ nombre }}</strong>.
+          }
+        </p>
+      </div>
+
+      <div class="field">
+        <label class="label" for="tipo">Tipo de cable</label>
+        <select id="tipo" class="control" (change)="setTipoCable(valueOf($event))">
+          <option value="" [selected]="form().tipoCableId === null">Sin tipo</option>
+          @for (tipo of tiposCable(); track tipo.id) {
+            <option [value]="tipo.id" [selected]="tipo.id === form().tipoCableId">{{ tipo.nombre }} ({{ tipo.codigo }})</option>
+          }
+        </select>
+      </div>
+
+      <div class="two">
+        <div class="field">
+          <label class="label" for="medio">Medio</label>
+          <input
+            id="medio"
+            class="control"
+            type="text"
+            placeholder="UTP, coaxial…"
+            [attr.maxlength]="limits.medio"
+            [value]="form().medio"
+            (input)="patchForm('medio', valueOf($event))"
+          />
+        </div>
+        <div class="field">
+          <label class="label" for="longitud">Longitud (m)</label>
+          <input
+            id="longitud"
+            class="control"
+            type="text"
+            inputmode="decimal"
+            placeholder="0,00"
+            [value]="form().longitud"
+            (input)="patchForm('longitud', valueOf($event))"
+          />
+        </div>
+      </div>
+
+      @if (isEdit()) {
+        <label class="check">
+          <input type="checkbox" [checked]="form().activo" (change)="patchForm('activo', checkedOf($event))" />
+          <span>Marquilla activa (aparece en las consultas)</span>
+        </label>
+      }
+    </section>
+
+    @for (extremo of extremos(); track extremo.orden) {
+      <section class="card" [attr.aria-label]="extremoTitle(extremo.orden)">
+        <div class="card-head">
+          <p class="card-title">{{ extremoTitle(extremo.orden) }}</p>
+          @if (extremos().length > 1) {
+            <button type="button" class="link danger-link" (click)="removeExtremo(extremo.orden)">Quitar</button>
+          }
+        </div>
+
+        <div class="field">
+          <label class="label" [attr.for]="'texto-' + extremo.orden">Texto impreso del extremo</label>
+          <input
+            class="control"
+            type="text"
+            autocomplete="off"
+            autocapitalize="characters"
+            [id]="'texto-' + extremo.orden"
+            [attr.maxlength]="limits.textoExtremo"
+            [value]="extremo.textoOriginal"
+            (input)="patchExtremo(extremo.orden, 'textoOriginal', valueOf($event))"
+          />
+        </div>
+
+        <div class="field">
+          <span class="label">Equipo</span>
+          <app-equipo-picker
+            [selected]="extremo.equipo"
+            [tiposEquipo]="tiposEquipo()"
+            [tiposUbicacion]="tiposUbicacion()"
+            [ubicaciones]="ubicaciones()"
+            (selectedChange)="setEquipo(extremo.orden, $event)"
+            (ubicacionCreada)="reloadUbicaciones()"
+          />
+        </div>
+
+        @if (extremo.equipo) {
+          <div class="two">
+            <div class="field">
+              <label class="label" [attr.for]="'puerto-' + extremo.orden">Puerto</label>
+              <input
+                class="control"
+                type="text"
+                autocomplete="off"
+                [id]="'puerto-' + extremo.orden"
+                [attr.list]="'puertos-' + extremo.orden"
+                [attr.maxlength]="limits.puerto"
+                [value]="extremo.puertoCodigo"
+                (input)="setPuertoCodigo(extremo, valueOf($event))"
+              />
+              <datalist [id]="'puertos-' + extremo.orden">
+                @for (puerto of puertosDe(extremo); track puerto.id) {
+                  <option [value]="puerto.codigo">{{ puerto.alias }}</option>
+                }
+              </datalist>
+            </div>
+            <div class="field">
+              <label class="label" [attr.for]="'direccion-' + extremo.orden">Dirección</label>
+              <select
+                class="control"
+                [id]="'direccion-' + extremo.orden"
+                (change)="setDireccion(extremo.orden, valueOf($event))"
+              >
+                <option value="" [selected]="extremo.direccion === ''">—</option>
+                <option value="IN" [selected]="extremo.direccion === 'IN'">IN</option>
+                <option value="OUT" [selected]="extremo.direccion === 'OUT'">OUT</option>
+              </select>
+            </div>
+          </div>
+        }
+
+        <div class="field">
+          <label class="label" [attr.for]="'alias-' + extremo.orden">Alias del puerto (notación jackfield)</label>
+          <input
+            class="control"
+            type="text"
+            autocomplete="off"
+            autocapitalize="characters"
+            [id]="'alias-' + extremo.orden"
+            [attr.maxlength]="limits.puerto"
+            [value]="extremo.puertoAlias"
+            (input)="patchExtremo(extremo.orden, 'puertoAlias', valueOf($event))"
+          />
+          <p class="hint">Si coincide con el alias de un puerto existente, el extremo queda enlazado a él.</p>
+        </div>
+
+        <div class="field">
+          <label class="label" [attr.for]="'detalle-' + extremo.orden">Detalle</label>
+          <input
+            class="control"
+            type="text"
+            [id]="'detalle-' + extremo.orden"
+            [attr.maxlength]="limits.detalle"
+            [value]="extremo.detalle"
+            (input)="patchExtremo(extremo.orden, 'detalle', valueOf($event))"
+          />
+        </div>
+
+        <p class="state" [class.resolved]="estadoDeExtremo(extremo) === 'RESUELTO'">
+          {{ estadoDeExtremo(extremo) === 'RESUELTO' ? 'Resuelto: enlazado a un equipo o puerto' : 'Pendiente: solo se guarda el texto' }}
+        </p>
+      </section>
+    }
+
+    @if (canAddExtremo()) {
+      <button type="button" class="link add" (click)="addExtremo()">+ Agregar extremo (por ejemplo, un tercer extremo de audio)</button>
+    }
+
+    @if (errors().length > 0) {
+      <section class="card danger" role="alert">
+        <p class="card-title">Revisa estos datos</p>
+        <ul class="problems">
+          @for (problem of errors(); track $index) {
+            <li>{{ problem }}</li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (saved()) {
+      <p class="success" role="status">Marquilla guardada.</p>
+    }
+
+    <section class="actions">
+      <app-action-button
+        variant="primary"
+        icon="check-circle"
+        [iconSize]="40"
+        [label]="saving() ? 'Guardando…' : 'Guardar marquilla'"
+        [disabled]="saving()"
+        (pressed)="save()"
+      />
+      <app-action-button variant="secondary" icon="arrow-left" [iconSize]="40" label="Volver al listado" (pressed)="goBack()" />
+    </section>
+  }
+</main>
