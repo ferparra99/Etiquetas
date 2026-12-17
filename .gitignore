@@ -1,48 +1,19 @@
-# ===== Variables de entorno y secretos =====
 .env
-.env.*
-!.env.example
-
-# ===== Logs =====
-logs/
-*.log
-
-# ===== Java / Maven / Gradle =====
-target/
-build/
-.gradle/
-*.class
-*.jar
-*.war
-hs_err_pid*
-
-# ===== Node / Angular =====
 node_modules/
-frontend/dist/
-frontend/.angular/
-frontend/coverage/
-npm-debug.log*
-yarn-error.log*
-
-# ===== IDEs =====
+dist/
+.angular/
+target/
+backend/logs/*
+!backend/logs/.gitkeep
+__pycache__/
 .idea/
-*.iml
 .vscode/
-.classpath
-.project
-.settings/
-.factorypath
-*.swp
+*.log
+SESION.md
 
-# ===== Sistema operativo =====
-.DS_Store
-Thumbs.db
-
-# ===== Pruebas y reportes =====
-coverage/
-test-results/
-playwright-report/
-
-# ===== Docker (datos locales) =====
-docker/data/
-pgdata/
+# Datos confidenciales (inventario y marquillas): nunca al repositorio
+private/
+*.xlsx
+*.xls
+!frontend/public/plantillas/plantilla_importacion.xlsx
+inventario*.csv

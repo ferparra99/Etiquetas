@@ -1,0 +1,131 @@
+<main class="screen">
+  <header class="header">
+    <app-icon-button icon="arrow-left" label="Volver" (pressed)="goBack()" />
+    <app-icon-button icon="cam" label="Capturar marquilla" (pressed)="capture()" />
+  </header>
+
+  <section class="intro">
+    <p class="eyebrow">Inventario</p>
+    <h1 class="title">Marquillas</h1>
+    <p class="description">Agrega o corrige marquillas, o carga todas desde un archivo de Excel.</p>
+  </section>
+
+  <section class="actions">
+    <app-action-button variant="primary" icon="plus" [iconSize]="40" label="Nueva marquilla" (pressed)="create()" />
+    <app-action-button
+      variant="secondary"
+      icon="upload"
+      [iconSize]="40"
+      label="Importar Excel"
+      [disabled]="importState() === 'uploading'"
+      (pressed)="chooseFile(file)"
+    />
+    <input
+      #file
+      class="file-input"
+      type="file"
+      accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      aria-label="Elegir archivo de Excel"
+      (change)="onFile($event)"
+    />
+    <a class="template-link" [href]="templateUrl" download>Descargar plantilla de importación</a>
+  </section>
+
+  @switch (importState()) {
+    @case ('uploading') {
+      <section class="card" role="status">
+        <p class="card-title">Importando…</p>
+        <p class="muted">Estamos leyendo el archivo y guardando las marquillas. Puede tardar unos segundos.</p>
+      </section>
+    }
+    @case ('error') {
+      <section class="card danger" role="alert">
+        <p class="card-title">No se pudo importar</p>
+        <p class="muted">{{ importError() }}</p>
+        <button type="button" class="link" (click)="closeReport()">Cerrar</button>
+      </section>
+    }
+    @case ('done') {
+      @if (report(); as r) {
+        <section class="card" aria-label="Resultado de la importación">
+          <p class="card-title">Importación terminada</p>
+          <p class="muted">{{ r.resumen.archivoNombre }}</p>
+          <dl class="stats">
+            <div><dt>Filas</dt><dd>{{ r.resumen.totalFilas }}</dd></div>
+            <div><dt>Creadas</dt><dd class="ok">{{ r.creadas }}</dd></div>
+            <div><dt>Actualizadas</dt><dd>{{ r.actualizadas }}</dd></div>
+            <div><dt>Con error</dt><dd [class.bad]="r.resumen.filasError > 0">{{ r.resumen.filasError }}</dd></div>
+          </dl>
+          @for (w of warnings(); track $index) {
+            <p class="warning">{{ w.mensaje }}</p>
+          }
+          @if (errors().length > 0) {
+            <p class="card-title small">Filas rechazadas</p>
+            <ul class="issues">
+              @for (issue of errors(); track $index) {
+                <li>
+                  <span class="issue-row">Fila {{ issue.fila }}</span>
+                  <span class="issue-text">{{ issue.mensaje }}@if (issue.datoCrudo) { · «{{ issue.datoCrudo }}» }</span>
+                </li>
+              }
+            </ul>
+            @if (r.resumen.filasError > errors().length) {
+              <p class="muted">Se muestran las primeras {{ errors().length }} de {{ r.resumen.filasError }}.</p>
+            }
+          }
+          <button type="button" class="link" (click)="closeReport()">Cerrar</button>
+        </section>
+      }
+    }
+  }
+
+  <section class="search">
+    <input
+      class="control"
+      type="search"
+      autocomplete="off"
+      placeholder="Buscar por código o texto"
+      aria-label="Buscar marquillas"
+      [value]="query()"
+      (input)="onQuery(valueOf($event))"
+    />
+    <p class="muted">{{ total() }} {{ total() === 1 ? 'marquilla' : 'marquillas' }}</p>
+  </section>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  <ul class="list">
+    @for (item of items(); track item.id) {
+      <li>
+        <button type="button" class="row" (click)="edit(item)">
+          <span class="row-main">
+            <span class="code">{{ item.codigo }}</span>
+            @if (!item.activo) {
+              <span class="badge">Inactiva</span>
+            }
+          </span>
+          @if (item.textoCompleto !== item.codigo) {
+            <span class="row-text">{{ item.textoCompleto }}</span>
+          }
+          <span class="row-route">{{ item.origen ?? 'Sin origen' }} → {{ item.destino ?? 'Sin destino' }}</span>
+          @if (item.tipoCable) {
+            <span class="row-type">{{ item.tipoCable }}</span>
+          }
+        </button>
+      </li>
+    } @empty {
+      @if (!loading()) {
+        <li class="empty">Todavía no hay marquillas. Agrega una o importa tu Excel.</li>
+      }
+    }
+  </ul>
+
+  @if (loading()) {
+    <p class="muted" role="status">Cargando…</p>
+  }
+  @if (hasMore() && !loading()) {
+    <app-action-button variant="secondary" icon="list" [iconSize]="40" label="Ver más" (pressed)="more()" />
+  }
+</main>

@@ -1,0 +1,110 @@
+<div class="picker">
+  @if (selected(); as equipo) {
+    <div class="chip">
+      <div class="chip-text">
+        <span class="chip-code">{{ equipo.codigo }}</span>
+        @if (meta(equipo)) {
+          <span class="chip-meta">{{ meta(equipo) }}</span>
+        }
+      </div>
+      <button type="button" class="link" (click)="clear()">Cambiar</button>
+    </div>
+  } @else if (creating()) {
+    <div class="create">
+      <p class="create-title">Equipo nuevo</p>
+
+      <div class="field">
+        <label class="label" [attr.for]="uid + '-codigo'">Código del equipo *</label>
+        <input
+          class="control"
+          type="text"
+          maxlength="80"
+          [id]="uid + '-codigo'"
+          [value]="newCodigo()"
+          (input)="newCodigo.set(valueOf($event))"
+        />
+      </div>
+
+      <div class="field">
+        <label class="label" [attr.for]="uid + '-tipo'">Tipo de equipo *</label>
+        <select class="control" [id]="uid + '-tipo'" (change)="newTipoId.set(numberOf($event))">
+          <option value="" [selected]="newTipoId() === null">Elige un tipo</option>
+          @for (tipo of tiposEquipo(); track tipo.id) {
+            <option [value]="tipo.id" [selected]="tipo.id === newTipoId()">{{ tipo.nombre }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="field">
+        <label class="label" [attr.for]="uid + '-ubicacion'">Ubicación (opcional)</label>
+        <input
+          class="control"
+          type="text"
+          maxlength="40"
+          placeholder="Código de la ubicación"
+          [id]="uid + '-ubicacion'"
+          [attr.list]="uid + '-ubicaciones'"
+          [value]="newUbicacionCodigo()"
+          (input)="newUbicacionCodigo.set(valueOf($event))"
+        />
+        <datalist [id]="uid + '-ubicaciones'">
+          @for (u of ubicaciones(); track u.id) {
+            <option [value]="u.codigo">{{ u.tipoNombre }}</option>
+          }
+        </datalist>
+      </div>
+
+      @if (needsLocationType()) {
+        <div class="field">
+          <label class="label" [attr.for]="uid + '-tipo-ubicacion'">Tipo de la ubicación nueva *</label>
+          <select class="control" [id]="uid + '-tipo-ubicacion'" (change)="newUbicacionTipoId.set(numberOf($event))">
+            <option value="" [selected]="newUbicacionTipoId() === null">Elige un tipo</option>
+            @for (tipo of tiposUbicacion(); track tipo.id) {
+              <option [value]="tipo.id" [selected]="tipo.id === newUbicacionTipoId()">{{ tipo.nombre }}</option>
+            }
+          </select>
+        </div>
+      }
+
+      @if (error(); as message) {
+        <p class="error" role="alert">{{ message }}</p>
+      }
+
+      <div class="row">
+        <button type="button" class="small" (click)="cancelCreate()">Cancelar</button>
+        <button type="button" class="small primary" [disabled]="saving()" (click)="create()">
+          {{ saving() ? 'Creando…' : 'Crear equipo' }}
+        </button>
+      </div>
+    </div>
+  } @else {
+    <input
+      class="control"
+      type="search"
+      autocomplete="off"
+      placeholder="Buscar equipo por código o ubicación"
+      aria-label="Buscar equipo"
+      [value]="query()"
+      (input)="onQuery(valueOf($event))"
+      (focus)="onFocus()"
+    />
+    @if (open()) {
+      <ul class="results" role="listbox">
+        @for (equipo of results(); track equipo.id) {
+          <li>
+            <button type="button" class="result" (click)="choose(equipo)">
+              <span class="chip-code">{{ equipo.codigo }}</span>
+              <span class="chip-meta">{{ equipo.tipoNombre }}{{ equipo.ubicacionCodigo ? ' · ' + equipo.ubicacionCodigo : '' }}</span>
+            </button>
+          </li>
+        } @empty {
+          <li class="empty">{{ searching() ? 'Buscando…' : 'Sin resultados' }}</li>
+        }
+      </ul>
+    }
+    @if (error(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+    <button type="button" class="link" (click)="startCreate()">+ Crear equipo nuevo</button>
+  }
+</div>

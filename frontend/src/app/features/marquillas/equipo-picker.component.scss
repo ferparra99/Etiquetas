@@ -1,0 +1,133 @@
+@use 'functions' as *;
+@use 'form-fields' as *;
+
+:host {
+  display: block;
+}
+
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: px(10);
+}
+
+.field {
+  @include field;
+}
+
+.label {
+  @include label;
+}
+
+.control {
+  @include control;
+}
+
+.link {
+  @include link-button;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: px(12);
+  padding: px(14) px(18);
+  border: bw(1) solid var(--origin-border);
+  border-radius: px(14);
+  background: var(--origin-background);
+}
+
+.chip-text {
+  display: flex;
+  flex-direction: column;
+  gap: px(4);
+  min-width: 0;
+}
+
+.chip-code {
+  font-size: fs(24);
+  font-weight: 600;
+  color: var(--origin-primary);
+  overflow-wrap: anywhere;
+}
+
+.chip-meta {
+  font-size: fs(19);
+  color: var(--text-soft);
+}
+
+.results {
+  display: flex;
+  flex-direction: column;
+  max-height: px(420);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  border: bw(1) solid var(--card-border);
+  border-radius: px(14);
+  background: var(--bg-surface-elevated);
+}
+
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: px(4);
+  width: 100%;
+  padding: px(14) px(18);
+  border: 0;
+  border-bottom: bw(1) solid var(--border-divider);
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--step-bg);
+  }
+}
+
+.empty {
+  padding: px(18);
+  font-size: fs(21);
+  color: var(--text-soft);
+}
+
+.create {
+  display: flex;
+  flex-direction: column;
+  gap: px(14);
+  padding: px(18);
+  border: bw(1) dashed var(--step-border);
+  border-radius: px(14);
+  background: var(--bg-surface-muted);
+}
+
+.create-title {
+  margin: 0;
+  font-size: fs(23);
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.row {
+  display: flex;
+  gap: px(12);
+}
+
+.small {
+  @include small-button;
+
+  &.primary {
+    @include small-button(true);
+  }
+}
+
+.error {
+  margin: 0;
+  font-size: fs(21);
+  line-height: 1.4;
+  color: var(--error-primary);
+}

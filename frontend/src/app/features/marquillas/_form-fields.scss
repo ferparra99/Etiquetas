@@ -1,0 +1,80 @@
+@use 'functions' as *;
+
+// Campos de formulario comunes a las pantallas de marquillas (mismos tokens y escala del diseño).
+@mixin field {
+  display: flex;
+  flex-direction: column;
+  gap: px(8);
+  min-width: 0;
+}
+
+@mixin label {
+  font-size: fs(21);
+  line-height: normal;
+  color: var(--text-soft);
+}
+
+@mixin control {
+  width: 100%;
+  min-width: 0;
+  height: px(76);
+  padding: 0 px(18);
+  border: bw(1) solid var(--card-border);
+  border-radius: px(14);
+  background: var(--card-bg);
+  color: var(--text-strong);
+  font-family: inherit;
+  font-size: fs(24);
+  line-height: normal;
+  outline: 0;
+
+  &:focus {
+    border-color: var(--success-primary);
+    outline: 2px solid var(--success-primary);
+    outline-offset: 1px;
+  }
+
+  &::placeholder {
+    color: var(--text-tertiary);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
+}
+
+@mixin link-button {
+  align-self: flex-start;
+  padding: px(8) 0;
+  border: 0;
+  background: transparent;
+  color: var(--success-primary);
+  font-family: inherit;
+  font-size: fs(21);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@mixin small-button($primary: false) {
+  flex: 1;
+  height: px(68);
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: fs(21);
+  font-weight: 600;
+  cursor: pointer;
+  @if $primary {
+    border: bw(2) solid var(--success-primary);
+    background: var(--success-button);
+    color: var(--success-primary);
+  } @else {
+    border: bw(1) solid var(--border-button);
+    background: var(--button-secondary);
+    color: var(--text-strong);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
