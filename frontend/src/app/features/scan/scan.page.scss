@@ -123,25 +123,16 @@ video {
 .identifier {
   width: 100%;
   min-width: 0;
-  padding: 0;
-  border: 0;
-  outline: 0;
-  background: transparent;
+  margin: 0;
   color: var(--text-primary);
-  font-family: inherit;
   font-weight: 600;
   letter-spacing: px(-1);
   line-height: 1.1;
+  overflow-wrap: anywhere;
 
-  &::placeholder {
+  &.empty {
     color: var(--text-tertiary);
     font-weight: 500;
-  }
-
-  &:not([readonly]):focus-visible {
-    border-radius: px(8);
-    outline: 2px solid var(--success-primary);
-    outline-offset: px(6);
   }
 }
 

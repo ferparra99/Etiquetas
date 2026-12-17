@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { CameraError } from '../../core/camera/camera-error';
 import { CameraService } from '../../core/camera/camera.service';
 import { LogFeature } from '../../core/logging/log-feature.decorator';
+import { LookupSessionStore } from '../../core/lookup/lookup-session.store';
 import { AppRoute } from '../../core/navigation/app-route';
 import { NavigationService } from '../../core/navigation/navigation.service';
 import { ActionButtonComponent } from '../../shared/ui/action-button.component';
@@ -18,6 +19,7 @@ import { IconButtonComponent } from '../../shared/ui/icon-button.component';
 })
 export class CameraPermissionPage {
   private readonly camera = inject(CameraService);
+  private readonly store = inject(LookupSessionStore);
   private readonly navigation = inject(NavigationService);
 
   protected readonly steps = [
@@ -55,6 +57,7 @@ export class CameraPermissionPage {
   }
 
   protected writeLabel(): void {
+    this.store.clear();
     void this.navigation.go(AppRoute.Manual);
   }
 }

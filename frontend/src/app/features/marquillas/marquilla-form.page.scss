@@ -14,6 +14,7 @@
 .header {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   height: px(84);
 }
 
@@ -80,6 +81,12 @@
 
 .control {
   @include control;
+
+  &.invalid {
+    border-color: var(--error-primary);
+    outline: 2px solid var(--error-primary);
+    outline-offset: 1px;
+  }
 }
 
 select.control {

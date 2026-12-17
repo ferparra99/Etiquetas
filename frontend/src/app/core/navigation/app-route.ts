@@ -4,10 +4,10 @@ export const AppRoute = {
   Scan: '',
   /** P02 · Resultado de consulta */
   Result: 'resultado',
-  /** P03 · Ingreso manual */
+  /** P03/P04 · Consulta por código: ingreso manual y marquilla no registrada */
   Manual: 'manual',
-  /** P04 · Marquilla no registrada */
-  Unregistered: 'no-registrada',
+  /** Ruta antigua de P04; redirige a `Manual` para no romper enlaces */
+  LegacyUnregistered: 'no-registrada',
   /** P05 · Cámara sin permiso */
   CameraPermission: 'permiso-camara',
   /** P06 · Listado de marquillas (alta, edición e importación de Excel) */

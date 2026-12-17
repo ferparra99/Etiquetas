@@ -7,8 +7,8 @@ import { NavigationService } from '../navigation/navigation.service';
 import { LookupSessionStore, LookupSource } from './lookup-session.store';
 
 /**
- * Patrón Facade: orquesta consulta + estado + navegación para las pantallas P01 y P03.
- * Encontrada → P02 · no encontrada → P04. Los errores de red se propagan para que la pantalla los muestre.
+ * Patrón Facade: orquesta consulta + estado + navegación para las pantallas P01 y P03/P04.
+ * Encontrada → P02 · no encontrada → consulta (estado "no registrada"). Los errores de red se propagan para que la pantalla los muestre.
  */
 @Injectable({ providedIn: 'root' })
 export class CableLookupFacade {
@@ -24,6 +24,6 @@ export class CableLookupFacade {
     }
     const response = await firstValueFrom(this.api.searchCable(query));
     this.store.save({ source, query, response });
-    await this.navigation.go(response.exact ? AppRoute.Result : AppRoute.Unregistered);
+    await this.navigation.go(response.exact ? AppRoute.Result : AppRoute.Manual);
   }
 }

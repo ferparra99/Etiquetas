@@ -92,6 +92,10 @@ export class MarquillaListPage implements OnInit {
     this.navigation.back(AppRoute.Scan);
   }
 
+  protected capture(): void {
+    void this.navigation.go(AppRoute.Scan);
+  }
+
   protected create(): void {
     void this.navigation.go(AppRoute.MarquillaNew);
   }

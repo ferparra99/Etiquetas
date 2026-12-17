@@ -1,6 +1,5 @@
 <main class="screen">
   <header class="nav">
-    <app-icon-button icon="arrow-left" label="Volver" (pressed)="goBack()" />
     <app-icon-button icon="list" label="Gestionar marquillas" variant="outline" (pressed)="openMarquillas()" />
     <app-icon-button icon="cam" label="Capturar marquilla" [disabled]="!canCapture()" (pressed)="capture()" />
   </header>
@@ -29,20 +28,9 @@
           <app-icon name="scan-text" [width]="44" />
           <span>Resultado de la lectura</span>
         </div>
-        <input
-          class="identifier"
-          type="text"
-          autocomplete="off"
-          autocapitalize="characters"
-          spellcheck="false"
-          placeholder="Esperando lectura"
-          aria-label="Código leído"
-          [style.font-size]="identifierFont()"
-          [value]="identifier()"
-          [readOnly]="phase() !== 'read'"
-          (input)="onIdentifierInput($event)"
-          (keydown.enter)="consult()"
-        />
+        <p class="identifier" [class.empty]="!identifier()" [style.font-size]="identifierFont()">
+          {{ identifier() || 'Esperando lectura...' }}
+        </p>
       </div>
 
       @if (confidence(); as c) {

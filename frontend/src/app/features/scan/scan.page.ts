@@ -68,17 +68,9 @@ export class ScanPage implements AfterViewInit, OnDestroy {
     this.camera.stop(this.stream);
   }
 
-  protected goBack(): void {
-    this.navigation.back();
-  }
-
   /** Abre la gestión de marquillas (alta, edición e importación de Excel). */
   protected openMarquillas(): void {
     void this.navigation.go(AppRoute.Marquillas);
-  }
-
-  protected onIdentifierInput(event: Event): void {
-    this.identifier.set((event.target as HTMLInputElement).value);
   }
 
   @LogFeature('escanear-marquilla')
@@ -134,9 +126,11 @@ export class ScanPage implements AfterViewInit, OnDestroy {
     }
   }
 
-  /** Salida hacia P03 desde un estado de error (el diseño no trae un acceso permanente desde P01). */
+  /** Salida hacia la consulta manual desde un estado de error (el diseño no trae un acceso permanente desde P01). */
   protected writeManually(): void {
-    this.store.setManualDraft(this.identifier());
+    const draft = this.identifier();
+    this.store.clear();
+    this.store.setManualDraft(draft);
     void this.navigation.go(AppRoute.Manual);
   }
 

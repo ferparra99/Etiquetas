@@ -86,32 +86,62 @@ export function estadoDeExtremo(extremo: ExtremoFormValue): EstadoResolucion {
 const tooLong = (label: string, text: string, max: number): string | null =>
   text.trim().length > max ? `${label} no puede pasar de ${max} caracteres` : null;
 
+export interface ValidationIssue {
+  /** Clave del campo con el problema (`textoCompleto`, `longitud`, `extremo:<orden>:<campo>`); `null` si es general. */
+  field: string | null;
+  message: string;
+}
+
+const extremoField = (orden: number, field: string): string => `extremo:${orden}:${field}`;
+
 /** Mismas reglas que el backend (`MarquillaValidator`) para avisar antes de enviar. */
-export function validate(form: MarquillaFormValue, extremos: readonly ExtremoFormValue[]): string[] {
-  const errors: (string | null)[] = [];
-  errors.push(form.textoCompleto.trim() === '' ? 'El texto impreso es obligatorio' : null);
-  errors.push(tooLong('El texto impreso', form.textoCompleto, LIMITS.texto));
-  errors.push(tooLong('El código', form.codigo, LIMITS.codigo));
-  errors.push(tooLong('El medio', form.medio, LIMITS.medio));
+export function validationIssues(form: MarquillaFormValue, extremos: readonly ExtremoFormValue[]): ValidationIssue[] {
+  const issues: ValidationIssue[] = [];
+  const add = (field: string | null, message: string | null): void => {
+    if (message !== null) {
+      issues.push({ field, message });
+    }
+  };
+
+  add('textoCompleto', form.textoCompleto.trim() === '' ? 'El texto impreso es obligatorio' : null);
+  add('textoCompleto', tooLong('El texto impreso', form.textoCompleto, LIMITS.texto));
+  add('codigo', tooLong('El código', form.codigo, LIMITS.codigo));
+  add('medio', tooLong('El medio', form.medio, LIMITS.medio));
 
   const longitud = parseLongitud(form.longitud);
   if (longitud === 'invalid' || (longitud !== null && (longitud < 0 || longitud > LIMITS.longitudMax))) {
-    errors.push('La longitud debe ser un número entre 0 y 9999,99 metros');
+    add('longitud', 'La longitud debe ser un número entre 0 y 9999,99 metros');
   }
   if (extremos.length === 0) {
-    errors.push('La marquilla necesita al menos un extremo');
+    add(null, 'La marquilla necesita al menos un extremo');
   }
   for (const e of extremos) {
     const name = `Extremo ${e.orden}: `;
-    errors.push(tooLong(`${name}el texto impreso`, e.textoOriginal, LIMITS.textoExtremo));
-    errors.push(tooLong(`${name}el detalle`, e.detalle, LIMITS.detalle));
-    errors.push(tooLong(`${name}el puerto`, e.puertoCodigo, LIMITS.puerto));
-    errors.push(tooLong(`${name}el alias del puerto`, e.puertoAlias, LIMITS.puerto));
+    add(extremoField(e.orden, 'textoOriginal'), tooLong(`${name}el texto impreso`, e.textoOriginal, LIMITS.textoExtremo));
+    add(extremoField(e.orden, 'detalle'), tooLong(`${name}el detalle`, e.detalle, LIMITS.detalle));
+    add(extremoField(e.orden, 'puertoCodigo'), tooLong(`${name}el puerto`, e.puertoCodigo, LIMITS.puerto));
+    add(extremoField(e.orden, 'puertoAlias'), tooLong(`${name}el alias del puerto`, e.puertoAlias, LIMITS.puerto));
     if (e.puertoCodigo.trim() !== '' && e.equipo === null) {
-      errors.push(`${name}para indicar un puerto hay que elegir primero el equipo`);
+      add(extremoField(e.orden, 'equipo'), `${name}para indicar un puerto hay que elegir primero el equipo`);
     }
   }
-  return errors.filter((message): message is string => message !== null);
+  return issues;
+}
+
+/** Reglas del formulario como lista de mensajes para la leyenda de errores. */
+export function validate(form: MarquillaFormValue, extremos: readonly ExtremoFormValue[]): string[] {
+  return validationIssues(form, extremos).map((issue) => issue.message);
+}
+
+/** Claves de los campos con problemas de validación (para resaltarlos en el formulario). */
+export function invalidFields(form: MarquillaFormValue, extremos: readonly ExtremoFormValue[]): Set<string> {
+  const fields = new Set<string>();
+  for (const issue of validationIssues(form, extremos)) {
+    if (issue.field !== null) {
+      fields.add(issue.field);
+    }
+  }
+  return fields;
 }
 
 /** Arma lo que se envía al backend. Debe llamarse solo si `validate` no devolvió errores. */

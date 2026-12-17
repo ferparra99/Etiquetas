@@ -23,6 +23,7 @@ import {
   estadoDeExtremo,
   extremoTitle,
   fromMarquilla,
+  invalidFields,
   nextOrden,
   toRequest,
   validate,
@@ -63,6 +64,11 @@ export class MarquillaFormPage implements OnInit {
   protected readonly saving = signal(false);
   protected readonly errors = signal<string[]>([]);
   protected readonly saved = signal(false);
+  private readonly showFieldErrors = signal(false);
+
+  protected readonly invalidFields = computed(() =>
+    this.showFieldErrors() ? invalidFields(this.form(), this.extremos()) : new Set<string>(),
+  );
 
   protected readonly isEdit = computed(() => this.id() !== null);
   protected readonly title = computed(() => (this.isEdit() ? 'Editar marquilla' : 'Nueva marquilla'));
@@ -74,6 +80,18 @@ export class MarquillaFormPage implements OnInit {
 
   protected valueOf(event: Event): string {
     return (event.target as HTMLInputElement | HTMLSelectElement).value;
+  }
+
+  protected isInvalid(field: string): boolean {
+    return this.invalidFields().has(field);
+  }
+
+  protected extremoInvalid(orden: number, field: string): boolean {
+    return this.invalidFields().has(`extremo:${orden}:${field}`);
+  }
+
+  protected capture(): void {
+    void this.navigation.go(AppRoute.Scan);
   }
 
   protected checkedOf(event: Event): boolean {
@@ -209,8 +227,10 @@ export class MarquillaFormPage implements OnInit {
     this.saved.set(false);
     if (problems.length > 0) {
       this.errors.set(problems);
+      this.showFieldErrors.set(true);
       return;
     }
+    this.showFieldErrors.set(false);
     this.saving.set(true);
     this.errors.set([]);
     try {

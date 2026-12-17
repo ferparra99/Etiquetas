@@ -1,10 +1,13 @@
 <main class="screen">
   <header class="header">
     <app-icon-button icon="arrow-left" label="Volver" (pressed)="goBack()" />
+    <app-icon-button icon="cam" label="Capturar marquilla" (pressed)="capture()" />
   </header>
 
   <section class="intro">
-    <p class="eyebrow">{{ isEdit() ? 'Edición' : 'Alta' }}</p>
+    @if (isEdit()) {
+      <p class="eyebrow">Edición</p>
+    }
     <h1 class="title">{{ title() }}</h1>
   </section>
 
@@ -27,6 +30,7 @@
           type="text"
           autocomplete="off"
           autocapitalize="characters"
+          [class.invalid]="isInvalid('textoCompleto')"
           [attr.maxlength]="limits.texto"
           [value]="form().textoCompleto"
           (input)="patchForm('textoCompleto', valueOf($event))"
@@ -43,6 +47,7 @@
           autocomplete="off"
           autocapitalize="characters"
           placeholder="Se deduce del formato"
+          [class.invalid]="isInvalid('codigo')"
           [attr.maxlength]="limits.codigo"
           [value]="form().codigo"
           (input)="patchForm('codigo', valueOf($event))"
@@ -73,6 +78,7 @@
             class="control"
             type="text"
             placeholder="UTP, coaxial…"
+            [class.invalid]="isInvalid('medio')"
             [attr.maxlength]="limits.medio"
             [value]="form().medio"
             (input)="patchForm('medio', valueOf($event))"
@@ -86,6 +92,7 @@
             type="text"
             inputmode="decimal"
             placeholder="0,00"
+            [class.invalid]="isInvalid('longitud')"
             [value]="form().longitud"
             (input)="patchForm('longitud', valueOf($event))"
           />
@@ -116,6 +123,7 @@
             type="text"
             autocomplete="off"
             autocapitalize="characters"
+            [class.invalid]="extremoInvalid(extremo.orden, 'textoOriginal')"
             [id]="'texto-' + extremo.orden"
             [attr.maxlength]="limits.textoExtremo"
             [value]="extremo.textoOriginal"
@@ -143,6 +151,7 @@
                 class="control"
                 type="text"
                 autocomplete="off"
+                [class.invalid]="extremoInvalid(extremo.orden, 'puertoCodigo')"
                 [id]="'puerto-' + extremo.orden"
                 [attr.list]="'puertos-' + extremo.orden"
                 [attr.maxlength]="limits.puerto"
@@ -177,6 +186,7 @@
             type="text"
             autocomplete="off"
             autocapitalize="characters"
+            [class.invalid]="extremoInvalid(extremo.orden, 'puertoAlias')"
             [id]="'alias-' + extremo.orden"
             [attr.maxlength]="limits.puerto"
             [value]="extremo.puertoAlias"
@@ -190,6 +200,7 @@
           <input
             class="control"
             type="text"
+            [class.invalid]="extremoInvalid(extremo.orden, 'detalle')"
             [id]="'detalle-' + extremo.orden"
             [attr.maxlength]="limits.detalle"
             [value]="extremo.detalle"

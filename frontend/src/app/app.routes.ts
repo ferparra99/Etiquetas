@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { resultGuard, unregisteredGuard } from './core/lookup/lookup.guards';
+import { resultGuard } from './core/lookup/lookup.guards';
 import { AppRoute } from './core/navigation/app-route';
 
 /** Una ruta por pantalla (P01–P05 del diseño de Figma; P06–P07 gestión de marquillas), cargadas bajo demanda. */
@@ -16,13 +16,9 @@ export const routes: Routes = [
   },
   {
     path: AppRoute.Manual,
-    loadComponent: () => import('./features/manual/manual.page').then((m) => m.ManualPage),
+    loadComponent: () => import('./features/lookup/lookup.page').then((m) => m.LookupPage),
   },
-  {
-    path: AppRoute.Unregistered,
-    canActivate: [unregisteredGuard],
-    loadComponent: () => import('./features/unregistered/unregistered.page').then((m) => m.UnregisteredPage),
-  },
+  { path: AppRoute.LegacyUnregistered, redirectTo: AppRoute.Manual },
   {
     path: AppRoute.CameraPermission,
     loadComponent: () =>
