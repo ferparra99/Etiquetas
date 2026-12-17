@@ -2,6 +2,12 @@
 
 Se actualiza **siempre** que haya una solicitud o un cambio de código. Un cambio no se da por cerrado sin su entrada aquí y sus pruebas en verde.
 
+## [2026-12-17] REQ-011 — README de presentación del proyecto
+- Solicitud: analizar la rama `develop` y crear un README de presentación con material gráfico y guía de ejecución.
+- Cambios: `README.md`, `docs/images/` (5 capturas con datos ficticios), `docs/changelog/REQUESTS_LOG.md`. Sin cambios de código.
+- Tipo: docs
+- Estado: hecho. Verificado: `npm run build` del frontend. No verificado: compilación del backend, `mvn test`, `docker compose up`. Pendiente: eliminar en `develop` los archivos del prototipo (Paso 0 del README).
+
 ## [2026-12-13] REQ-010 — Esquema inicial V1, formulario de marquillas e importación de Excel
 - Solicitud: integrar la creación de la BD `V1__esquema_inicial`; diseñar y crear un formulario basado en esa base de datos para cargar marquillas nuevas y editar las existentes, con un botón para importar los Excel de marquillas; abrir el puerto de PostgreSQL en local (`127.0.0.1:5432`).
 - Cambios: **BD** — `V1__esquema_inicial.sql` (archivo del usuario, sin tocar) reemplaza `V1__create_schema`, `V2__seed_sample_data` y `V3__seed_equipment_icons`; `V2__catalogos_base_demo.sql` (proyecto demo + catálogos); `database/scripts/nuevo_proyecto.sql`; `database/sample-data/demo_marquillas.sql`. **Backend** — JPA→JDBC (`pom.xml`: `spring-boot-starter-jdbc`, `poi-ooxml`; `application.yml`); nuevos módulos `project`, `label` (traductor regex Python→Java, parser, factory), `location` (catálogos, ubicaciones, equipos, puertos) e `inventory` (marquillas, importación con Template Method y lector POI); `cable` ahora lee con `JdbcCableRepository` y expone tipo de equipo y medio; `ErrorType` +`NOT_FOUND`/`CONFLICT`/`CONFIGURATION`; se eliminan `CableEntity`, `JpaCableRepository`, `SpringDataCableRepository`, `ProjectConstants`. **Frontend** — pantallas P06 (listado + importar Excel) y P07 (formulario alta/edición con selector de equipo), accesos desde P01 y P04, plantilla Excel, íconos `plus`/`upload`. **Infra** — `docker-compose.yml`: `ports: 127.0.0.1:5432:5432` en `postgres`. **Docs** — ADR-004, manual de importación, README, compact y roadmap.
